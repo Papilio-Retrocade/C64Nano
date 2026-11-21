@@ -1,0 +1,422 @@
+*** GOWIN Tcl Command Line Console  *** 
+current device: GW2A-18C  GW2A-LV18PG256C8/I7
+add new file: "src/gowin_rpll/gowin_rpll_flash.vhd"
+add new file: "src/gen_uart.v"
+add new file: "src/c1541/mist_sd_card.sv"
+add new file: "src/cartridge.v"
+add new file: "src/dualshock2.v"
+add new file: "src/gowin_dpb/gowin_dpb_track_buffer_b.v"
+add new file: "src/gowin_dpb/gowin_dpb_trkbuf.v"
+add new file: "src/gowin_dpb/sector_dpram.v"
+add new file: "src/hdmi/audio_clock_regeneration_packet.sv"
+add new file: "src/hdmi/audio_info_frame.sv"
+add new file: "src/hdmi/audio_sample_packet.sv"
+add new file: "src/hdmi/auxiliary_video_information_info_frame.sv"
+add new file: "src/hdmi/hdmi.sv"
+add new file: "src/hdmi/packet_assembler.sv"
+add new file: "src/hdmi/packet_picker.sv"
+add new file: "src/hdmi/serializer.sv"
+add new file: "src/hdmi/source_product_description_info_frame.sv"
+add new file: "src/hdmi/tmds_channel.sv"
+add new file: "src/misc/flash_dspi.v"
+add new file: "src/misc/hid.v"
+add new file: "src/misc/mcu_spi.v"
+add new file: "src/misc/osd_u8g2.v"
+add new file: "src/misc/scandoubler.v"
+add new file: "src/misc/sd_card.v"
+add new file: "src/misc/sd_rw.v"
+add new file: "src/misc/sdcmd_ctrl.v"
+add new file: "src/misc/sysctrl.v"
+add new file: "src/misc/video.v"
+add new file: "src/misc/video_analyzer.v"
+add new file: "src/misc/ws2812.v"
+add new file: "src/mos6526.v"
+add new file: "src/reu.v"
+add new file: "src/sdram.v"
+add new file: "src/c1541/c1541_logic.vhd"
+add new file: "src/c1541/c1541_sd.vhd"
+add new file: "src/c1541/gcr_floppy.vhd"
+add new file: "src/c1541/via6522.vhd"
+add new file: "src/c64_midi.vhd"
+add new file: "src/cpu_6510.vhd"
+add new file: "src/fpga64_buslogic.vhd"
+add new file: "src/fpga64_keyboard.vhd"
+add new file: "src/fpga64_rgbcolor.vhd"
+add new file: "src/fpga64_sid_iec.vhd"
+add new file: "src/gowin_prom/gowin_prom_basic.vhd"
+add new file: "src/gowin_sdpb/gowin_sdpb_kernal_8k.vhd"
+add new file: "src/gowin_prom/gowin_prom_chargen.vhd"
+add new file: "src/gowin_sp/gowin_sp_2k.vhd"
+add new file: "src/gowin_sp/gowin_sp_8k.vhd"
+add new file: "src/gowin_sp/gowin_sp_cram.vhd"
+add new file: "src/t65/T65.vhd"
+add new file: "src/t65/T65_ALU.vhd"
+add new file: "src/t65/T65_MCode.vhd"
+add new file: "src/t65/T65_Pack.vhd"
+add new file: "src/tang/retrocade/c64nano.vhd"
+add new file: "src/video_vicII_656x.vhd"
+add new file: "src/tang/retrocade/c64nano.cst"
+add new file: "src/tang/retrocade/c64nano.sdc"
+add new file: "src/loader_sd_card.sv"
+add new file: "src/fifo_sc_hs/fifo_sc_hs_top.v"
+add new file: "src/c1530.vhd"
+add new file: "src/sid/sid_dac.sv"
+add new file: "src/sid/sid_envelope.sv"
+add new file: "src/sid/sid_filter.sv"
+add new file: "src/sid/sid_tables.sv"
+add new file: "src/sid/sid_top.sv"
+add new file: "src/sid/sid_voice.sv"
+add new file: "src/uart6551/BaudRate.vhd"
+add new file: "src/uart6551/io_fifo.v"
+add new file: "src/uart6551/uart_6551.v"
+add new file: "src/misc/c64_xml.hex"
+GowinSynthesis start
+Running parser ...
+Analyzing Verilog file 'C:\development\C64Nano\src\gen_uart.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\c1541\mist_sd_card.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\cartridge.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\dualshock2.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\gowin_dpb\gowin_dpb_track_buffer_b.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\gowin_dpb\gowin_dpb_trkbuf.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\gowin_dpb\sector_dpram.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\audio_clock_regeneration_packet.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\audio_info_frame.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\audio_sample_packet.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\auxiliary_video_information_info_frame.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\hdmi.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\packet_assembler.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\packet_picker.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\serializer.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\source_product_description_info_frame.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\hdmi\tmds_channel.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\flash_dspi.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\hid.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\mcu_spi.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\osd_u8g2.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\scandoubler.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\sd_card.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\sd_rw.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\sdcmd_ctrl.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\sysctrl.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\video.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\video_analyzer.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\misc\ws2812.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\mos6526.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\reu.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\sdram.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\loader_sd_card.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\fifo_sc_hs\fifo_sc_hs_top.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\sid\sid_dac.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\sid\sid_envelope.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\sid\sid_filter.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\sid\sid_tables.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\sid\sid_top.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\sid\sid_voice.sv'
+Analyzing Verilog file 'C:\development\C64Nano\src\uart6551\io_fifo.v'
+Analyzing Verilog file 'C:\development\C64Nano\src\uart6551\uart_6551.v'
+Analyzing VHDL file 'C:\development\C64Nano\src\gowin_rpll\gowin_rpll_flash.vhd'
+Analyzing entity 'gowin_rpll_flash'("C:\development\C64Nano\src\gowin_rpll\gowin_rpll_flash.vhd":4)
+Analyzing architecture 'behavioral'("C:\development\C64Nano\src\gowin_rpll\gowin_rpll_flash.vhd":14)
+Analyzing VHDL file 'C:\development\C64Nano\src\gowin_sp\gowin_sp_8k.vhd'
+Analyzing entity 'gowin_sp_8k'("C:\development\C64Nano\src\gowin_sp\gowin_sp_8k.vhd":13)
+Analyzing architecture 'behavioral'("C:\development\C64Nano\src\gowin_sp\gowin_sp_8k.vhd":26)
+Analyzing VHDL file 'C:\development\C64Nano\src\t65\T65_Pack.vhd'
+Analyzing package 't65_pack'("C:\development\C64Nano\src\t65\T65_Pack.vhd":55)
+Analyzing package body 't65_pack'("C:\development\C64Nano\src\t65\T65_Pack.vhd":154)
+Analyzing VHDL file 'C:\development\C64Nano\src\t65\T65_MCode.vhd'
+Analyzing entity 't65_mcode'("C:\development\C64Nano\src\t65\T65_MCode.vhd":58)
+Analyzing architecture 'rtl'("C:\development\C64Nano\src\t65\T65_MCode.vhd":94)
+Analyzing VHDL file 'C:\development\C64Nano\src\t65\T65_ALU.vhd'
+Analyzing entity 't65_alu'("C:\development\C64Nano\src\t65\T65_ALU.vhd":57)
+Analyzing architecture 'rtl'("C:\development\C64Nano\src\t65\T65_ALU.vhd":70)
+Analyzing VHDL file 'C:\development\C64Nano\src\t65\T65.vhd'
+Analyzing entity 't65'("C:\development\C64Nano\src\t65\T65.vhd":134)
+Analyzing architecture 'rtl'("C:\development\C64Nano\src\t65\T65.vhd":166)
+Analyzing VHDL file 'C:\development\C64Nano\src\gowin_sp\gowin_sp_2k.vhd'
+Analyzing entity 'gowin_sp_2k'("C:\development\C64Nano\src\gowin_sp\gowin_sp_2k.vhd":13)
+Analyzing architecture 'behavioral'("C:\development\C64Nano\src\gowin_sp\gowin_sp_2k.vhd":26)
+Analyzing VHDL file 'C:\development\C64Nano\src\c1541\via6522.vhd'
+Analyzing entity 'via6522'("C:\development\C64Nano\src\c1541\via6522.vhd":19)
+Analyzing architecture 'gideon'("C:\development\C64Nano\src\c1541\via6522.vhd":62)
+Analyzing VHDL file 'C:\development\C64Nano\src\c1541\c1541_logic.vhd'
+Analyzing entity 'c1541_logic'("C:\development\C64Nano\src\c1541\c1541_logic.vhd":10)
+Analyzing architecture 'syn'("C:\development\C64Nano\src\c1541\c1541_logic.vhd":56)
+Analyzing VHDL file 'C:\development\C64Nano\src\c1541\gcr_floppy.vhd'
+Analyzing entity 'gcr_floppy'("C:\development\C64Nano\src\c1541\gcr_floppy.vhd":19)
+Analyzing architecture 'struct'("C:\development\C64Nano\src\c1541\gcr_floppy.vhd":49)
+Analyzing VHDL file 'C:\development\C64Nano\src\c1541\c1541_sd.vhd'
+Analyzing entity 'c1541_sd'("C:\development\C64Nano\src\c1541\c1541_sd.vhd":28)
+Analyzing architecture 'struct'("C:\development\C64Nano\src\c1541\c1541_sd.vhd":74)
+Analyzing VHDL file 'C:\development\C64Nano\src\c64_midi.vhd'
+Analyzing entity 'c64_midi'("C:\development\C64Nano\src\c64_midi.vhd":17)
+Analyzing architecture 'rtl'("C:\development\C64Nano\src\c64_midi.vhd":37)
+Analyzing VHDL file 'C:\development\C64Nano\src\cpu_6510.vhd'
+Analyzing entity 'cpu_6510'("C:\development\C64Nano\src\cpu_6510.vhd":23)
+Analyzing architecture 'rtl'("C:\development\C64Nano\src\cpu_6510.vhd":45)
+Analyzing VHDL file 'C:\development\C64Nano\src\gowin_prom\gowin_prom_chargen.vhd'
+Analyzing entity 'gowin_prom_chargen'("C:\development\C64Nano\src\gowin_prom\gowin_prom_chargen.vhd":13)
+Analyzing architecture 'behavioral'("C:\development\C64Nano\src\gowin_prom\gowin_prom_chargen.vhd":24)
+Analyzing VHDL file 'C:\development\C64Nano\src\gowin_prom\gowin_prom_basic.vhd'
+Analyzing entity 'gowin_prom_basic'("C:\development\C64Nano\src\gowin_prom\gowin_prom_basic.vhd":13)
+Analyzing architecture 'behavioral'("C:\development\C64Nano\src\gowin_prom\gowin_prom_basic.vhd":24)
+Analyzing VHDL file 'C:\development\C64Nano\src\gowin_sdpb\gowin_sdpb_kernal_8k.vhd'
+Analyzing entity 'gowin_sdpb_kernal_8k'("C:\development\C64Nano\src\gowin_sdpb\gowin_sdpb_kernal_8k.vhd":13)
+Analyzing architecture 'behavioral'("C:\development\C64Nano\src\gowin_sdpb\gowin_sdpb_kernal_8k.vhd":29)
+Analyzing VHDL file 'C:\development\C64Nano\src\fpga64_buslogic.vhd'
+Analyzing entity 'fpga64_buslogic'("C:\development\C64Nano\src\fpga64_buslogic.vhd":25)
+Analyzing architecture 'rtl'("C:\development\C64Nano\src\fpga64_buslogic.vhd":89)
+Analyzing VHDL file 'C:\development\C64Nano\src\fpga64_keyboard.vhd'
+Analyzing entity 'fpga64_keyboard'("C:\development\C64Nano\src\fpga64_keyboard.vhd":36)
+Analyzing architecture 'rtl'("C:\development\C64Nano\src\fpga64_keyboard.vhd":65)
+Analyzing VHDL file 'C:\development\C64Nano\src\fpga64_rgbcolor.vhd'
+Analyzing entity 'fpga64_rgbcolor'("C:\development\C64Nano\src\fpga64_rgbcolor.vhd":22)
+Analyzing architecture 'behavioral'("C:\development\C64Nano\src\fpga64_rgbcolor.vhd":34)
+Analyzing VHDL file 'C:\development\C64Nano\src\gowin_sp\gowin_sp_cram.vhd'
+Analyzing entity 'gowin_sp_cram'("C:\development\C64Nano\src\gowin_sp\gowin_sp_cram.vhd":13)
+Analyzing architecture 'behavioral'("C:\development\C64Nano\src\gowin_sp\gowin_sp_cram.vhd":26)
+Analyzing VHDL file 'C:\development\C64Nano\src\video_vicII_656x.vhd'
+Analyzing entity 'video_vicii_656x'("C:\development\C64Nano\src\video_vicII_656x.vhd":22)
+Analyzing architecture 'rtl'("C:\development\C64Nano\src\video_vicII_656x.vhd":78)
+Analyzing VHDL file 'C:\development\C64Nano\src\fpga64_sid_iec.vhd'
+Analyzing entity 'fpga64_sid_iec'("C:\development\C64Nano\src\fpga64_sid_iec.vhd":43)
+Analyzing architecture 'rtl'("C:\development\C64Nano\src\fpga64_sid_iec.vhd":179)
+Analyzing VHDL file 'C:\development\C64Nano\src\c1530.vhd'
+Analyzing entity 'c1530'("C:\development\C64Nano\src\c1530.vhd":15)
+Analyzing architecture 'struct'("C:\development\C64Nano\src\c1530.vhd":41)
+Analyzing VHDL file 'C:\development\C64Nano\src\uart6551\BaudRate.vhd'
+Analyzing entity 'baudrate'("C:\development\C64Nano\src\uart6551\BaudRate.vhd":8)
+Analyzing architecture 'baudrate_beh'("C:\development\C64Nano\src\uart6551\BaudRate.vhd":18)
+Analyzing VHDL file 'C:\development\C64Nano\src\tang\retrocade\c64nano.vhd'
+Analyzing entity 'c64nano_top'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":15)
+Analyzing architecture 'behavioral_top'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":64)
+Processing 'c64nano_top(Behavioral_top)'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":15)
+WARN  (EX4206) : Using initial value for 'osd_data_out' since it is never assigned("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":171)
+WARN  (EX4206) : Using initial value for 'paddle_1' since it is never assigned("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":282)
+WARN  (EX4206) : Using initial value for 'paddle_2' since it is never assigned("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":283)
+WARN  (EX4206) : Using initial value for 'paddle_3' since it is never assigned("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":284)
+WARN  (EX4206) : Using initial value for 'paddle_4' since it is never assigned("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":285)
+Processing 'c1541_sd(struct)'("C:\development\C64Nano\src\c1541\c1541_sd.vhd":28)
+Processing 'c1541_logic(device_select="00")(SYN)'("C:\development\C64Nano\src\c1541\c1541_logic.vhd":10)
+Processing 'Gowin_SP_8k(Behavioral)'("C:\development\C64Nano\src\gowin_sp\gowin_sp_8k.vhd":13)
+Processing 'T65(rtl)'("C:\development\C64Nano\src\t65\T65.vhd":134)
+Processing 'T65_MCode(rtl)'("C:\development\C64Nano\src\t65\T65_MCode.vhd":58)
+'others' clause is never selected("C:\development\C64Nano\src\t65\T65_MCode.vhd":1084)
+Processing 'T65_ALU(rtl)'("C:\development\C64Nano\src\t65\T65_ALU.vhd":57)
+Processing 'Gowin_SP_2k(Behavioral)'("C:\development\C64Nano\src\gowin_sp\gowin_sp_2k.vhd":13)
+Processing 'via6522(Gideon)'("C:\development\C64Nano\src\c1541\via6522.vhd":19)
+'others' clause is never selected("C:\development\C64Nano\src\c1541\via6522.vhd":345)
+'others' clause is never selected("C:\development\C64Nano\src\c1541\via6522.vhd":389)
+Processing 'gcr_floppy(struct)'("C:\development\C64Nano\src\c1541\gcr_floppy.vhd":19)
+Extracting RAM for identifier 'gcr_lut'("C:\development\C64Nano\src\c1541\gcr_floppy.vhd":95)
+Switching to Verilog mode to elaborate module 'mist_sd_card'("C:\development\C64Nano\src\c1541\c1541_sd.vhd":225)
+Compiling module 'mist_sd_card'("C:\development\C64Nano\src\c1541\mist_sd_card.sv":23)
+Extracting RAM for identifier 'g64_offsets'("C:\development\C64Nano\src\c1541\mist_sd_card.sv":62)
+Extracting RAM for identifier 'freq_table'("C:\development\C64Nano\src\c1541\mist_sd_card.sv":71)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 5("C:\development\C64Nano\src\c1541\mist_sd_card.sv":173)
+WARN  (EX3791) : Expression size 31 truncated to fit in target size 5("C:\development\C64Nano\src\c1541\mist_sd_card.sv":196)
+WARN  (EX3791) : Expression size 31 truncated to fit in target size 5("C:\development\C64Nano\src\c1541\mist_sd_card.sv":244)
+Compiling module 'Gowin_DPB_trkbuf'("C:\development\C64Nano\src\gowin_dpb\gowin_dpb_trkbuf.v":10)
+Compiling module 'Gowin_DPB_track_buffer_b'("C:\development\C64Nano\src\gowin_dpb\gowin_dpb_track_buffer_b.v":10)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\c1541\c1541_sd.vhd":225)
+Switching to Verilog mode to elaborate module 'sd_card'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":713)
+Compiling module 'sd_card(CLK_DIV=1)'("C:\development\C64Nano\src\misc\sd_card.v":13)
+Extracting RAM for identifier 'direct_start'("C:\development\C64Nano\src\misc\sd_card.v":144)
+Compiling module 'sector_dpram'("C:\development\C64Nano\src\gowin_dpb\sector_dpram.v":10)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":237)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":249)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":261)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":269)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":286)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":291)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":296)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":301)
+WARN  (EX2488) : Severity system task 'error' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":306)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":328)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":339)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":356)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":374)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":392)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":427)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":442)
+WARN  (EX3791) : Expression size 33 truncated to fit in target size 32("C:\development\C64Nano\src\misc\sd_card.v":470)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":471)
+WARN  (EX3858) : System task 'display' is ignored for synthesis("C:\development\C64Nano\src\misc\sd_card.v":489)
+Compiling module 'sd_rw(CLK_DIV=3'b001)'("C:\development\C64Nano\src\misc\sd_rw.v":9)
+Extracting RAM for identifier 'data_crc'("C:\development\C64Nano\src\misc\sd_rw.v":116)
+Extracting RAM for identifier 'read_crc'("C:\development\C64Nano\src\misc\sd_rw.v":117)
+Compiling module 'sdcmd_ctrl'("C:\development\C64Nano\src\misc\sdcmd_ctrl.v":9)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":713)
+WARN  (EX4546) : Not all partial formals of 'image_size' have actuals("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":678)
+Switching to Verilog mode to elaborate module 'video'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":754)
+Compiling module 'video'("C:\development\C64Nano\src\misc\video.v":3)
+Compiling module 'video_analyzer'("C:\development\C64Nano\src\misc\video_analyzer.v":7)
+Compiling module 'scandoubler(HCNT_WIDTH=11)'("C:\development\C64Nano\src\misc\scandoubler.v":21)
+Extracting RAM for identifier 'sd_buffer'("C:\development\C64Nano\src\misc\scandoubler.v":142)
+Compiling module 'osd_u8g2'("C:\development\C64Nano\src\misc\osd_u8g2.v":8)
+Extracting RAM for identifier 'buffer'("C:\development\C64Nano\src\misc\osd_u8g2.v":85)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 12("C:\development\C64Nano\src\misc\osd_u8g2.v":66)
+WARN  (EX3791) : Expression size 32 truncated to fit in target size 10("C:\development\C64Nano\src\misc\osd_u8g2.v":67)
+WARN  (EX3791) : Expression size 12 truncated to fit in target size 8("C:\development\C64Nano\src\misc\osd_u8g2.v":131)
+WARN  (EX3791) : Expression size 9 truncated to fit in target size 8("C:\development\C64Nano\src\misc\osd_u8g2.v":132)
+WARN  (EX3791) : Expression size 10 truncated to fit in target size 7("C:\development\C64Nano\src\misc\osd_u8g2.v":133)
+Compiling module 'hdmi(AUDIO_RATE=48000,VENDOR_NAME=64'b0100110101101001010100110101010001101100011001010000000000000000,PRODUCT_DESCRIPTION=128'b00000000000000000000000000000000000000000100001100110110001101000000000000000000000000000000000000000000000000000000000000000000)'("C:\development\C64Nano\src\hdmi\hdmi.sv":8)
+Compiling module 'packet_picker(VIDEO_RATE=32000000.0,IT_CONTENT=1'b1,AUDIO_BIT_WIDTH=16,AUDIO_RATE=48000,VENDOR_NAME=64'b0100110101101001010100110101010001101100011001010000000000000000,PRODUCT_DESCRIPTION=128'b00000000000000000000000000000000000000000100001100110110001101000000000000000000000000000000000000000000000000000000000000000000,SOURCE_DEVICE_INFORMATION=8'b00000000)'("C:\development\C64Nano\src\hdmi\packet_picker.sv":4)
+Extracting RAM for identifier 'audio_sample_word_buffer'("C:\development\C64Nano\src\hdmi\packet_picker.sv":81)
+Compiling module 'audio_clock_regeneration_packet(VIDEO_RATE=32000000.0,AUDIO_RATE=48000)'("C:\development\C64Nano\src\hdmi\audio_clock_regeneration_packet.sv":5)
+Compiling module 'audio_sample_packet(SAMPLING_FREQUENCY=4'b0010,WORD_LENGTH=4'b0010)'("C:\development\C64Nano\src\hdmi\audio_sample_packet.sv":8)
+WARN  (EX3780) : Using initial value of 'CHANNEL_LEFT' since it is never assigned("C:\development\C64Nano\src\hdmi\audio_sample_packet.sv":63)
+WARN  (EX3780) : Using initial value of 'CHANNEL_RIGHT' since it is never assigned("C:\development\C64Nano\src\hdmi\audio_sample_packet.sv":64)
+Compiling module 'auxiliary_video_information_info_frame(IT_CONTENT=1'b1)'("C:\development\C64Nano\src\hdmi\auxiliary_video_information_info_frame.sv":5)
+Compiling module 'source_product_description_info_frame(VENDOR_NAME=64'b0100110101101001010100110101010001101100011001010000000000000000,PRODUCT_DESCRIPTION=128'b00000000000000000000000000000000000000000100001100110110001101000000000000000000000000000000000000000000000000000000000000000000,SOURCE_DEVICE_INFORMATION=8'b00000000)'("C:\development\C64Nano\src\hdmi\source_product_description_info_frame.sv":5)
+Compiling module 'audio_info_frame'("C:\development\C64Nano\src\hdmi\audio_info_frame.sv":5)
+WARN  (EX1998) : Net 'headers[255][23]' does not have a driver("C:\development\C64Nano\src\hdmi\packet_picker.sv":30)
+WARN  (EX1998) : Net 'subs[255][3][55]' does not have a driver("C:\development\C64Nano\src\hdmi\packet_picker.sv":31)
+Compiling module 'packet_assembler'("C:\development\C64Nano\src\hdmi\packet_assembler.sv":4)
+Compiling module 'tmds_channel'("C:\development\C64Nano\src\hdmi\tmds_channel.sv":4)
+Compiling module 'tmds_channel(CN=1)'("C:\development\C64Nano\src\hdmi\tmds_channel.sv":4)
+Compiling module 'tmds_channel(CN=2)'("C:\development\C64Nano\src\hdmi\tmds_channel.sv":4)
+Compiling module 'serializer'("C:\development\C64Nano\src\hdmi\serializer.sv":5)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":754)
+Switching to Verilog mode to elaborate module 'sdram'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":797)
+Compiling module 'sdram'("C:\development\C64Nano\src\sdram.v":23)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":797)
+'others' clause is never selected("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":853)
+Processing 'Gowin_rPLL_flash(Behavioral)'("C:\development\C64Nano\src\gowin_rpll\gowin_rpll_flash.vhd":4)
+Switching to Verilog mode to elaborate module 'ws2812'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":942)
+Compiling module 'ws2812(INIT_DATA=24'b000000000000000000001111)'("C:\development\C64Nano\src\misc\ws2812.v":1)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":942)
+Switching to Verilog mode to elaborate module 'mcu_spi'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1152)
+Compiling module 'mcu_spi'("C:\development\C64Nano\src\misc\mcu_spi.v":7)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1152)
+Switching to Verilog mode to elaborate module 'hid'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1188)
+Compiling module 'hid'("C:\development\C64Nano\src\misc\hid.v":9)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1188)
+Switching to Verilog mode to elaborate module 'sysctrl'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1251)
+Compiling module 'sysctrl'("C:\development\C64Nano\src\misc\sysctrl.v":7)
+Extracting RAM for identifier 'c64_xml'("C:\development\C64Nano\src\misc\sysctrl.v":111)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1251)
+Processing 'fpga64_sid_iec(rtl)'("C:\development\C64Nano\src\fpga64_sid_iec.vhd":43)
+Processing 'Gowin_SP_cram(Behavioral)'("C:\development\C64Nano\src\gowin_sp\gowin_sp_cram.vhd":13)
+Processing 'fpga64_buslogic(rtl)'("C:\development\C64Nano\src\fpga64_buslogic.vhd":25)
+Processing 'Gowin_pROM_chargen(Behavioral)'("C:\development\C64Nano\src\gowin_prom\gowin_prom_chargen.vhd":13)
+Processing 'Gowin_pROM_basic(Behavioral)'("C:\development\C64Nano\src\gowin_prom\gowin_prom_basic.vhd":13)
+Processing 'Gowin_SDPB_kernal_8k(Behavioral)'("C:\development\C64Nano\src\gowin_sdpb\gowin_sdpb_kernal_8k.vhd":13)
+'others' clause is never selected("C:\development\C64Nano\src\fpga64_buslogic.vhd":285)
+Processing 'video_vicii_656x(registeredaddress=true,emulaterefresh=true,emulatelightpen=true)(rtl)'("C:\development\C64Nano\src\video_vicII_656x.vhd":22)
+Processing 'fpga64_rgbcolor(Behavioral)'("C:\development\C64Nano\src\fpga64_rgbcolor.vhd":22)
+Switching to Verilog mode to elaborate module 'sid_top'("C:\development\C64Nano\src\fpga64_sid_iec.vhd":744)
+Compiling module 'sid_top(DUAL=1)'("C:\development\C64Nano\src\sid\sid_top.sv":2)
+Extracting RAM for identifier '_st_out'("C:\development\C64Nano\src\sid\sid_top.sv":77)
+Extracting RAM for identifier 'p_t_out'("C:\development\C64Nano\src\sid\sid_top.sv":78)
+Extracting RAM for identifier 'ps__out'("C:\development\C64Nano\src\sid\sid_top.sv":79)
+Extracting RAM for identifier 'pst_out'("C:\development\C64Nano\src\sid\sid_top.sv":80)
+Compiling module 'sid_voice'("C:\development\C64Nano\src\sid\sid_voice.sv":1)
+Compiling module 'sid_envelope'("C:\development\C64Nano\src\sid\sid_envelope.sv":1)
+Compiling module 'sid_dac'("C:\development\C64Nano\src\sid\sid_dac.sv":47)
+Compiling module 'sid_dac(BITS=8)'("C:\development\C64Nano\src\sid\sid_dac.sv":47)
+Compiling module 'sid_tables'("C:\development\C64Nano\src\sid\sid_tables.sv":2)
+Compiling module 'sid_dac(BITS=11)'("C:\development\C64Nano\src\sid\sid_dac.sv":47)
+Compiling module 'sid_filter'("C:\development\C64Nano\src\sid\sid_filter.sv":20)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\fpga64_sid_iec.vhd":744)
+Switching to Verilog mode to elaborate module 'mos6526'("C:\development\C64Nano\src\fpga64_sid_iec.vhd":777)
+Compiling module 'mos6526'("C:\development\C64Nano\src\mos6526.v":7)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\fpga64_sid_iec.vhd":777)
+Switching to Verilog mode to elaborate module 'mos6526'("C:\development\C64Nano\src\fpga64_sid_iec.vhd":810)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\fpga64_sid_iec.vhd":810)
+Processing 'cpu_6510(rtl)'("C:\development\C64Nano\src\cpu_6510.vhd":23)
+Processing 'fpga64_keyboard(rtl)'("C:\development\C64Nano\src\fpga64_keyboard.vhd":36)
+Switching to Verilog mode to elaborate module 'reu'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1449)
+Compiling module 'reu'("C:\development\C64Nano\src\reu.v":8)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1449)
+Switching to Verilog mode to elaborate module 'flash'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1472)
+Compiling module 'flash'("C:\development\C64Nano\src\misc\flash_dspi.v":9)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1472)
+Switching to Verilog mode to elaborate module 'cartridge'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1521)
+Compiling module 'cartridge'("C:\development\C64Nano\src\cartridge.v":7)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1521)
+WARN  (EX4546) : Not all partial formals of 'mem_addr' have actuals("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1479)
+Processing 'c64_midi(rtl)'("C:\development\C64Nano\src\c64_midi.vhd":17)
+Switching to Verilog mode to elaborate module 'gen_uart_mc_6850'("C:\development\C64Nano\src\c64_midi.vhd":142)
+Compiling module 'gen_uart_mc_6850'("C:\development\C64Nano\src\gen_uart.v":254)
+Compiling module 'gen_uart_rx'("C:\development\C64Nano\src\gen_uart.v":585)
+Compiling module 'gen_uart_tx'("C:\development\C64Nano\src\gen_uart.v":714)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\c64_midi.vhd":142)
+Switching to Verilog mode to elaborate module 'loader_sd_card'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1583)
+Compiling module 'loader_sd_card'("C:\development\C64Nano\src\loader_sd_card.sv":6)
+Extracting RAM for identifier 'img_size'("C:\development\C64Nano\src\loader_sd_card.sv":57)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1583)
+Processing 'c1530(struct)'("C:\development\C64Nano\src\c1530.vhd":15)
+Switching to Verilog mode to elaborate module '\FIFO_SC_HS_Top\'("C:\development\C64Nano\src\c1530.vhd":84)
+Compiling module 'FIFO_SC_HS_Top'("C:\development\C64Nano\src\fifo_sc_hs\fifo_sc_hs_top.v":5)
+Extracting RAM for identifier 'mem'("C:\development\C64Nano\src\fifo_sc_hs\fifo_sc_hs_top.v":19)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\development\C64Nano\src\fifo_sc_hs\fifo_sc_hs_top.v":38)
+WARN  (EX3791) : Expression size 8 truncated to fit in target size 7("C:\development\C64Nano\src\fifo_sc_hs\fifo_sc_hs_top.v":42)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\c1530.vhd":84)
+Switching to Verilog mode to elaborate module 'glb6551'("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1978)
+Compiling module 'glb6551'("C:\development\C64Nano\src\uart6551\uart_6551.v":1)
+Compiling module 'io_fifo'("C:\development\C64Nano\src\uart6551\io_fifo.v":25)
+Extracting RAM for identifier 'fifo'("C:\development\C64Nano\src\uart6551\io_fifo.v":50)
+Returning to VHDL mode to continue with elaboration("C:\development\C64Nano\src\tang\retrocade\c64nano.vhd":1978)
+Processing 'BaudRate(BaudRate_beh)'("C:\development\C64Nano\src\uart6551\BaudRate.vhd":8)
+NOTE  (EX0101) : Current top module is "c64nano_top"
+WARN  (EX0206) : Instance "rpll_inst" 's parameter "DEVICE" value invalid("C:\development\C64Nano\src\gowin_rpll\gowin_rpll_flash.vhd":82)
+[5%] Running netlist conversion ...
+Running device independent optimization ...
+[10%] Optimizing Phase 0 completed
+[15%] Optimizing Phase 1 completed
+[25%] Optimizing Phase 2 completed
+Running inference ...
+[30%] Inferring Phase 0 completed
+[40%] Inferring Phase 1 completed
+[50%] Inferring Phase 2 completed
+[55%] Inferring Phase 3 completed
+Running technical mapping ...
+[60%] Tech-Mapping Phase 0 completed
+[65%] Tech-Mapping Phase 1 completed
+[75%] Tech-Mapping Phase 2 completed
+[80%] Tech-Mapping Phase 3 completed
+[90%] Tech-Mapping Phase 4 completed
+WARN  (NL0002) : The module "audio_info_frame" instantiated to "audio_info_frame" is swept in optimizing("C:\development\C64Nano\src\hdmi\packet_picker.sv":143)
+WARN  (NL0002) : The module "audio_sample_packet" instantiated to "audio_sample_packet" is swept in optimizing("C:\development\C64Nano\src\hdmi\packet_picker.sv":132)
+WARN  (NL0002) : The module "auxiliary_video_information_info_frame" instantiated to "auxiliary_video_information_info_frame" is swept in optimizing("C:\development\C64Nano\src\hdmi\packet_picker.sv":137)
+WARN  (NL0002) : The module "source_product_description_info_frame" instantiated to "source_product_description_info_frame" is swept in optimizing("C:\development\C64Nano\src\hdmi\packet_picker.sv":140)
+[95%] Generate netlist file "C:\development\C64Nano\impl\gwsynthesis\C64Nano_Retrocade.vg" completed
+WARN  (CK3000) : Can't calculate clocks' relationship between: "video_inst/clk_audio" and "div2_inst/CLKOUT.default_gen_clk"
+WARN  (CK3000) : Can't calculate clocks' relationship between: "div2_inst/CLKOUT.default_gen_clk" and "video_inst/clk_audio"
+WARN  (CK3000) : Can't calculate clocks' relationship between: "pmod_companion_clk" and "div2_inst/CLKOUT.default_gen_clk"
+WARN  (CK3000) : Can't calculate clocks' relationship between: "div2_inst/CLKOUT.default_gen_clk" and "pmod_companion_clk"
+[100%] Generate report file "C:\development\C64Nano\impl\gwsynthesis\C64Nano_Retrocade_syn.rpt.html" completed
+GowinSynthesis finish
+Reading netlist file: "C:\development\C64Nano\impl\gwsynthesis\C64Nano_Retrocade.vg"
+Parsing netlist file "C:\development\C64Nano\impl\gwsynthesis\C64Nano_Retrocade.vg" completed
+WARN  (PA1003) : Invalid parameterized value 'GW2AR-18C'(DEVICE) specified for instance 'flashclock/rpll_inst'
+Processing netlist completed
+Reading constraint file: "C:\development\C64Nano\src\tang\retrocade\c64nano.cst"
+Physical Constraint parsed completed
+Running placement......
+[10%] Placement Phase 0 completed
+[20%] Placement Phase 1 completed
+[30%] Placement Phase 2 completed
+WARN  (TA1132) :  'pmod_companion_clk' was determined to be a clock but was not created.
+WARN  (TA1132) :  'video_inst/clk_audio' was determined to be a clock but was not created.
+[50%] Placement Phase 3 completed
+Running routing......
+[60%] Routing Phase 0 completed
+[70%] Routing Phase 1 completed
+[80%] Routing Phase 2 completed
+WARN  (PR1014) : Generic routing resource will be used to clock signal 'spi_io_clk' by the specified constraint. And then it may lead to the excessive delay or skew
+[90%] Routing Phase 3 completed
+Running timing analysis......
+[95%] Timing analysis completed
+Placement and routing completed
+Bitstream generation in progress......
+Bitstream generation completed
+Running power analysis......
+[100%] Power analysis completed
+Generate file "C:\development\C64Nano\impl\pnr\C64Nano_Retrocade.power.html" completed
+Generate file "C:\development\C64Nano\impl\pnr\C64Nano_Retrocade.pin.html" completed
+Generate file "C:\development\C64Nano\impl\pnr\C64Nano_Retrocade.rpt.html" completed
+Generate file "C:\development\C64Nano\impl\pnr\C64Nano_Retrocade.rpt.txt" completed
+Generate file "C:\development\C64Nano\impl\pnr\C64Nano_Retrocade.tr.html" completed
+Mon May 18 21:34:48 2026
+
