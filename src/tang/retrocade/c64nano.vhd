@@ -902,7 +902,7 @@ dram_inst: entity work.sdram
     refresh   => refresh,          -- chipset requests a refresh cycle
     din       => din,           -- data input from chipset/cpu
     dout      => sdram_data,
-    addr      => "00" & addr,   -- 25 bit byte address (8MB used)
+    addr      => resize(addr, 25), -- 25 bit byte address (8MB used)
     ce        => cs,            -- cpu/chipset requests read/wrie
     we        => we             -- cpu/chipset requests write
   );

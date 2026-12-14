@@ -119,7 +119,7 @@ sub("""    addr      => addr,          -- 25 bit word address
     ce        => cs,            -- cpu/chipset requests read/wrie
     we        => we             -- cpu/chipset requests write
   );
-""", """    addr      => "00" & addr,   -- 25 bit byte address (8MB used)
+""", """    addr      => resize(addr, 25), -- 25 bit byte address (8MB used)
     ce        => cs,            -- cpu/chipset requests read/wrie
     we        => we             -- cpu/chipset requests write
   );
