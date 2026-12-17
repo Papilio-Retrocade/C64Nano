@@ -11,7 +11,6 @@
 
 library ieee;
 use ieee.std_logic_1164.all;
-use ieee.std_logic_unsigned.all;
 use ieee.numeric_std.all;
 
 entity c64_midi is
@@ -83,7 +82,7 @@ begin
 		end if;
 	end process;
 
-	process(Mode, IOE, A, RnW, acia_irq_n) begin
+	process(all) begin
 		acia_rxtxclk_sel <= '0';
 		acia_sel <= '0';
 		acia_rw <= '1';

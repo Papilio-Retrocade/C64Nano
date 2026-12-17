@@ -9,15 +9,17 @@
 -------------------------------------------------------------------------
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.STD_LOGIC_UNSIGNED.ALL;
 use IEEE.numeric_std.ALL;
 
 entity c64nano_top is
   generic
   (
    DUAL  : integer := 1; -- 0:no, 1:yes dual SID build option
-   MIDI  : integer := 1; -- 0:no, 1:yes optional MIDI Interface
-   U6551 : integer := 1  -- 0:no, 1:yes optional 6551 UART
+   MIDI  : integer := 0; -- 0:no, 1:yes optional MIDI Interface
+   U6551 : integer := 1;  -- 0:no, 1:yes optional 6551 UART
+   DIGIMAX : integer := 1;  -- 0:no, 1:yes optional DIGIMAX DAC
+   REU   : integer := 1;  -- 0:no, 1:yes optional REU
+   C1541 : integer := 1  -- 0:no, 1:yes optional 6551 UART
    );
   port
   (
@@ -92,9 +94,12 @@ type states is (
   FSM_SWITCHED
 );
 
+type unsigned_array_9b is array (natural range <>) of unsigned(8 downto 0);
+type u7_array_t is array (natural range <>) of unsigned(6 downto 0);
+signal dac            : unsigned_array_9b(3 downto 0) := (others => (others => '0'));
 signal state          : states := FSM_RESET;
 signal clk64          : std_logic;
-signal clk_sys          : std_logic;
+signal clk_sys        : std_logic;
 signal pll_locked     : std_logic;
 signal pll_locked_hid : std_logic;
 signal clk_pixel_x10  : std_logic;
@@ -102,35 +107,27 @@ signal clk_pixel_x5   : std_logic;
 signal spi_io_clk     : std_logic;
 signal flash_clk      : std_logic;
 attribute syn_keep : integer;
-attribute syn_keep of clk64         : signal is 1;
-attribute syn_keep of clk_sys         : signal is 1;
-attribute syn_keep of clk_pixel_x10 : signal is 1;
-attribute syn_keep of clk_pixel_x5  : signal is 1;
+attribute syn_keep of clk64             : signal is 1;
+attribute syn_keep of clk_sys           : signal is 1;
+attribute syn_keep of clk_pixel_x5      : signal is 1;
 attribute syn_keep of spi_io_clk    : signal is 1;
 attribute syn_keep of flash_clk     : signal is 1;
-
 -- custom pins
 signal uart_ext_rx   : std_logic;
 signal uart_ext_tx   : std_logic;
 
 signal audio_data_l  : std_logic_vector(17 downto 0);
 signal audio_data_r  : std_logic_vector(17 downto 0);
-signal audio_l       : std_logic_vector(17 downto 0);
-signal audio_r       : std_logic_vector(17 downto 0);
-
 -- external memory
 signal c64_addr     : unsigned(15 downto 0);
 signal c64_data_out : unsigned(7 downto 0);
 signal sdram_data   : unsigned(7 downto 0);
-signal dout         : std_logic_vector(7 downto 0);
-signal idle         : std_logic;
-signal dram_addr    : std_logic_vector(22 downto 0);
+signal refresh      : std_logic;
 signal ram_ready    : std_logic;
-signal addr         : std_logic_vector(22 downto 0);
+signal addr         : unsigned(22 downto 0);
 signal cs           : std_logic;
 signal we           : std_logic;
-signal din          : std_logic_vector(7 downto 0);
-signal ds           : std_logic_vector(1 downto 0);
+signal din          : unsigned(7 downto 0);
 -- IEC
 signal c64_iec_clk      : std_logic;
 signal c64_iec_data     : std_logic;
@@ -171,7 +168,6 @@ signal mouse_y_pos : signed(10 downto 0);
 
 signal ram_ce      :  std_logic;
 signal ram_we      :  std_logic;
-signal romCE       :  std_logic;
 
 signal ntscMode    :  std_logic;
 signal hsync       :  std_logic;
@@ -205,15 +201,13 @@ signal sdc_data_out   : std_logic_vector(7 downto 0);
 signal hid_int        : std_logic;
 signal system_scanlines : std_logic_vector(1 downto 0);
 signal system_volume  : std_logic_vector(1 downto 0);
-signal joystick1       : std_logic_vector(7 downto 0);
-signal joystick2       : std_logic_vector(7 downto 0);
+signal joystick1      : std_logic_vector(7 downto 0);
+signal joystick2      : std_logic_vector(7 downto 0);
 signal mouse_btns     : std_logic_vector(1 downto 0);
 signal mouse_x        : signed(7 downto 0);
 signal mouse_y        : signed(7 downto 0);
 signal mouse_strobe   : std_logic;
-signal freeze         : std_logic;
 signal c64_pause      : std_logic;
-signal old_sync       : std_logic;
 signal osd_status     : std_logic;
 signal ws2812_color   : std_logic_vector(23 downto 0);
 signal system_reset   : std_logic_vector(1 downto 0);
@@ -222,19 +216,18 @@ signal disk_chg_trg   : std_logic;
 signal disk_chg_trg_d : std_logic;
 signal sd_img_size    : std_logic_vector(31 downto 0);
 signal sd_img_size_d  : std_logic_vector(31 downto 0);
-signal sd_img_mounted : std_logic_vector(6 downto 0);
+signal sd_img_mounted : std_logic_vector(7 downto 0);
 signal sd_img_mounted_d : std_logic;
-signal sd_rd          : std_logic_vector(6 downto 0);
-signal sd_wr          : std_logic_vector(6 downto 0);
-signal disk_lba       : std_logic_vector(31 downto 0);
-signal sd_lba         : std_logic_vector(31 downto 0);
-signal loader_lba     : std_logic_vector(31 downto 0);
+signal sd_rd          : std_logic_vector(7 downto 0);
+signal sd_wr          : std_logic_vector(7 downto 0);
+signal disk_lba       : unsigned(31 downto 0);
+signal sd_lba         : unsigned(31 downto 0);
 signal sd_busy        : std_logic;
 signal sd_done        : std_logic;
 signal sd_rd_byte_strobe : std_logic;
 signal sd_byte_index  : std_logic_vector(8 downto 0);
-signal sd_rd_data     : std_logic_vector(7 downto 0);
-signal sd_wr_data     : std_logic_vector(7 downto 0);
+signal sd_rd_data     : unsigned(7 downto 0);
+signal sd_wr_data     : unsigned(7 downto 0);
 signal sd_change      : std_logic;
 signal sdc_int        : std_logic;
 signal sdc_iack       : std_logic;
@@ -254,14 +247,14 @@ signal led1541        : std_logic;
 signal reu_cfg        : std_logic_vector(1 downto 0); 
 signal dma_req        : std_logic;
 signal dma_cycle      : std_logic;
-signal dma_addr       : std_logic_vector(15 downto 0);
-signal dma_dout       : std_logic_vector(7 downto 0);
+signal dma_addr       : unsigned(15 downto 0);
+signal dma_dout       : unsigned(7 downto 0);
 signal dma_din        : unsigned(7 downto 0);
 signal dma_we         : std_logic;
 signal ext_cycle      : std_logic;
 signal ext_cycle_d    : std_logic;
-signal reu_ram_addr   : std_logic_vector(24 downto 0);
-signal reu_ram_dout   : std_logic_vector(7 downto 0);
+signal reu_ram_addr   : unsigned(22 downto 0);
+signal reu_ram_dout   : unsigned(7 downto 0);
 signal reu_ram_we     : std_logic;
 signal reu_irq        : std_logic;
 signal IO7            : std_logic;
@@ -272,8 +265,8 @@ signal reu_oe         : std_logic;
 signal reu_ram_ce     : std_logic;
 signal cart_ce        : std_logic;
 signal cart_we        : std_logic;
-signal cart_data      : std_logic_vector(7 downto 0);
-signal cart_addr      : std_logic_vector(22 downto 0);
+signal cart_data      : unsigned(7 downto 0);
+signal cart_addr      : unsigned(22 downto 0);
 signal exrom          : std_logic;
 signal game           : std_logic;
 signal romL           : std_logic;
@@ -314,49 +307,49 @@ signal ntscModeD2      : std_logic;
 signal audio_div       : unsigned(8 downto 0);
 signal flash_lock      : std_logic;
 signal ioctl_download  : std_logic := '0';
-signal ioctl_load_addr : std_logic_vector(22 downto 0);
+signal ioctl_load_addr : unsigned(22 downto 0);
 signal ioctl_req_wr    : std_logic := '0';
-signal cart_id         : std_logic_vector(7 downto 0);
-signal cart_bank_num   : std_logic_vector(7 downto 0);
+signal cart_id         : unsigned(7 downto 0);
+signal cart_bank_num   : unsigned(7 downto 0);
 signal cart_exrom      : std_logic;
 signal cart_game       : std_logic;
 signal cart_attached   : std_logic := '0';
-signal cart_hdr_cnt    : std_logic_vector(3 downto 0);
+signal cart_hdr_cnt    : unsigned(3 downto 0);
 signal cart_hdr_wr     : std_logic;
-signal cart_blk_len    : std_logic_vector(15 downto 0);
+signal cart_blk_len    : unsigned(15 downto 0);
 signal io_cycle        : std_logic;
 signal io_cycle_ce     : std_logic;
 signal io_cycle_we     : std_logic;
-signal io_cycle_addr   : std_logic_vector(22 downto 0);
-signal io_cycle_data   : std_logic_vector(7 downto 0);
+signal io_cycle_addr   : unsigned(22 downto 0);
+signal io_cycle_data   : unsigned(7 downto 0);
 signal load_crt        : std_logic := '0';
-signal old_download    : std_logic;
+signal old_download    : std_logic := '0';
 signal io_cycleD       : std_logic;
 signal ioctl_wr        : std_logic;
-signal ioctl_data      : std_logic_vector(7 downto 0);
-signal ioctl_addr      : std_logic_vector(22 downto 0);
-signal cid             : std_logic_vector(7 downto 0);
+signal ioctl_data      : unsigned(7 downto 0);
+signal ioctl_addr      : unsigned(22 downto 0);
+signal cid             : unsigned(7 downto 0);
 -- crt loader
-signal erase_to        : std_logic_vector(4 downto 0);
+signal erase_to        : unsigned(4 downto 0);
 signal erase_cram      : std_logic := '0';
 signal old_meminit     : std_logic;
-signal inj_end         : std_logic_vector(15 downto 0);
-signal inj_meminit_data : std_logic_vector(7 downto 0);
+signal inj_end         : unsigned(15 downto 0);
+signal inj_meminit_data: unsigned(7 downto 0);
 signal force_erase     : std_logic := '0';
 signal erasing         : std_logic := '0';
-signal do_erase        : std_logic;
+signal do_erase        : std_logic := '1';
 signal inj_meminit     : std_logic := '0';
 signal load_prg        : std_logic := '0';
 signal load_rom        : std_logic := '0';
 signal load_reu        : std_logic := '0';
 signal load_tap        : std_logic := '0';
-signal tap_play_addr   : std_logic_vector(22 downto 0);
+signal tap_play_addr   : unsigned(22 downto 0);
 signal reset_wait      : std_logic := '0';
 signal old_download_r  : std_logic;
+
 signal reset_n         : std_logic;
 signal por             : std_logic;
 signal c64rom_wr       : std_logic;
-signal img_select      : std_logic_vector(2 downto 0);
 signal tap_version     : std_logic_vector(1 downto 0);
 signal vic_variant     : std_logic_vector(1 downto 0);
 signal cia_mode        : std_logic;
@@ -372,19 +365,17 @@ signal cass_snd       : std_logic;
 signal tap_download   : std_logic;
 signal tap_reset      : std_logic;
 signal tap_loaded     : std_logic;
-signal tap_play_btn   : std_logic;
-signal tap_last_addr  : std_logic_vector(22 downto 0);
+signal tap_last_addr  : unsigned(22 downto 0);
 signal tap_wrreq      : std_logic_vector(1 downto 0);
 signal tap_wrfull     : std_logic;
 signal tap_start      : std_logic;
 signal read_cyc       : std_logic := '0';
-signal io_cycle_rD    : std_logic;
 signal load_flt       : std_logic := '0';
 signal sid_ver        : std_logic;
 signal sid_mode       : unsigned(2 downto 0);
 signal sid_digifix    : std_logic;
 signal system_tape_sound : std_logic;
-signal uart_rxD         : std_logic_vector(3 downto 0);
+signal uart_rxD         : std_logic_vector(1 downto 0);
 signal uart_rx_filtered : std_logic;
 signal cnt2_i          : std_logic;
 signal cnt2_o          : std_logic;
@@ -402,7 +393,7 @@ signal tx_6551         : std_logic := '1';
 signal uart_irq        : std_logic := '1'; -- low active
 signal uart_cs         : std_logic;
 signal CLK_6551_EN     : std_logic;
-signal phi2_p, phi2_n  : std_logic;
+signal phi2_n          : std_logic;
 signal sid_ld_addr     : std_logic_vector(11 downto 0) := (others =>'0');
 signal sid_ld_data     : std_logic_vector(15 downto 0) := (others =>'0');
 signal sid_ld_wr       : std_logic := '0';
@@ -427,10 +418,7 @@ signal system_joyswap  : std_logic;
 signal pd1,pd2,pd3,pd4 : std_logic_vector(7 downto 0);
 signal detach_reset_d  : std_logic;
 signal detach_reset    : std_logic;
-signal detach          : std_logic;
-signal detach_d        : std_logic;
 signal disk_pause      : std_logic;
-signal pll_locked_i    : std_logic;
 signal pll_locked_d    : std_logic;
 signal pll_locked_d1   : std_logic;
 signal flash_ready      : std_logic;
@@ -453,29 +441,39 @@ signal uart_tx_i        : std_logic;
 signal palette          : unsigned(2 downto 0);
 signal reu_wrap         : std_logic;
 signal c64_data_in      : unsigned(7 downto 0);
-signal cart_mem_req     : std_logic;
-signal cart_wrdata      : std_logic_vector(7 downto 0);
+signal cart_mem_req     : std_logic := '0';
+signal cart_wrdata      : unsigned(7 downto 0);
 signal cart_bank_hi     : std_logic;
 signal cart_bank_16k    : std_logic;
-signal rd_cyc           : std_logic_vector(2 downto 0);
-signal ioctl_rd_en      : std_logic := '0';
-signal cart_id_hi       : std_logic_vector(7 downto 0);
-signal ioctl_req_rd     : std_logic := '0';
-signal ioctl_rd         : std_logic := '0';
-signal ioctl_din        : std_logic_vector(7 downto 0);
+signal cart_id_hi       : unsigned(7 downto 0);
 signal start_strk       : std_logic :='0';
 signal key              : std_logic_vector(7 downto 0) := (others => '0');
 signal key_strobe       : std_logic := '0';
 signal act              : unsigned(3 downto 0) := (others => '0');
 signal to_cnt           : integer range 0 to 2_000_000 := 0;
 signal run_prg          : std_logic;
+signal reset_counter    : integer range 0 to 100000 := 0;
+signal clear_ram        : std_logic;
+signal boot_easyflash   : std_logic;
+signal disk_sd_wr_data  : unsigned(7 downto 0);
+attribute syn_preserve  : integer;
+attribute syn_preserve of spi_ext : signal is 1;
+signal tap_io_cycle     : std_logic := '0';
+signal dac_l, dac_r     : unsigned(8 downto 0);
+signal alo, aro         : signed(15 downto 0);
+signal sact             : unsigned(3 downto 0);
+signal system_digimax   : unsigned(1 downto 0) := (others => '0');
+signal ioe_we, iof_we   : std_logic;
+signal old_ioe, old_iof : std_logic;
+signal pc2_n_o_d        : std_logic;
 
--- 64k core ram                      0x000000
--- cartridge RAM banks are mapped to 0x010000
-constant CRT_ADDR      : std_logic_vector(22 downto 0) := 23x"200000";
-constant TAP_ADDR      : std_logic_vector(22 downto 0) := 23x"400000";
+constant RAM_ADDR      : unsigned(22 downto 0) := 23x"0000000";-- System RAM: 64k
+constant CRM_ADDR      : unsigned(22 downto 0) := 23x"0010000";-- Cartridge RAM: 64k
+constant CRT_ADDR      : unsigned(22 downto 0) := 23x"0200000";-- Cartridge: 2M
+constant TAP_ADDR      : unsigned(22 downto 0) := 23x"0400000";-- Tape buffer
+constant GEO_ADDR      : unsigned(22 downto 0) := 23x"0400000";-- GeoRAM: 4M
+constant REU_ADDR      : unsigned(22 downto 0) := 23x"0600000";-- REU: 2M !!!
 -- TAP, REU and GEORAM and overlap with TAP load due to TN20k DRAM constrains (mutual exclusive)
-constant REU_ADDR      : std_logic_vector(22 downto 0) := 23x"400000";
 
 component CLKDIV
     generic (
@@ -610,14 +608,14 @@ begin
     data   => ws2812
   );
 
-process(clk_sys, disk_reset)
+process(clk_sys)
 variable reset_cnt : integer range 0 to 2147483647;
   begin
-  if disk_reset = '1' then
-    disk_chg_trg <= '0';
-    reset_cnt := 64000000;
-  elsif rising_edge(clk_sys) then
-    if reset_cnt /= 0 then
+  if rising_edge(clk_sys) then
+    if disk_reset = '1' then
+      disk_chg_trg <= '0';
+      reset_cnt := 64000000;
+    elsif reset_cnt /= 0 then
       reset_cnt := reset_cnt - 1;
     elsif reset_cnt = 0 then
       disk_chg_trg <= '1';
@@ -626,14 +624,14 @@ variable reset_cnt : integer range 0 to 2147483647;
 end process;
 
 -- delay disk start to keep loader at power-up intact
-process(clk_sys, por)
+process(clk_sys)
   variable pause_cnt : integer range 0 to 2147483647;
   begin
-  if por = '1' then
-    disk_pause <= '1';
-    pause_cnt := 34000000;
-  elsif rising_edge(clk_sys) then
-    if pause_cnt /= 0 then
+  if rising_edge(clk_sys) then
+    if por = '1' then
+      disk_pause <= '1';
+      pause_cnt := 34000000;
+    elsif pause_cnt /= 0 then
       pause_cnt := pause_cnt - 1;
     elsif pause_cnt = 0 then 
       disk_pause <= '0';
@@ -644,105 +642,120 @@ end process;
 disk_reset <= '1' when not flash_ready or disk_pause or c1541_osd_reset or not reset_n or por or c1541_reset else '0';
 
 -- rising edge sd_change triggers detection of new disk
-process(clk_sys, pll_locked_hid)
+process(clk_sys)
   begin
-  if pll_locked_hid = '0' then
-    sd_change <= '0';
-    disk_g64 <= '0';
-    sd_img_size_d <= (others => '0');
-    disk_chg_trg_d <= '0';
-    img_present <= '0';
-  elsif rising_edge(clk_sys) then
-      sd_img_mounted_d <= sd_img_mounted(0);
-      disk_chg_trg_d <= disk_chg_trg;
-      disk_g64_d <= disk_g64;
-
-      if sd_img_mounted(0) = '1' then
-        img_present <= '0' when sd_img_size = 0 else '1';
-      end if;
-
-      if sd_img_mounted_d = '0' and sd_img_mounted(0) = '1' then
-        sd_img_size_d <= sd_img_size;
-      end if;
-
-      if (sd_img_mounted(0) /= sd_img_mounted_d) or
-         (disk_chg_trg_d = '0' and disk_chg_trg = '1') then
-          sd_change  <= '1';
-          else
-          sd_change  <= '0';
-      end if;
-
-      if sd_img_size_d >= 333744 then  -- g64 disk selected
-        disk_g64 <= '1';
-      else
+  if rising_edge(clk_sys) then
+      if pll_locked_hid = '0' then
+        sd_change <= '0';
         disk_g64 <= '0';
-      end if;
-
-      if (disk_g64 /= disk_g64_d) then
-        c1541_reset  <= '1'; -- reset needed after G64 change
+        sd_img_size_d <= (others => '0');
+        disk_chg_trg_d <= '0';
+        img_present <= '0';
       else
-        c1541_reset  <= '0';
+        sd_img_mounted_d <= sd_img_mounted(0);
+        disk_chg_trg_d <= disk_chg_trg;
+        disk_g64_d <= disk_g64;
+
+        if sd_img_mounted(0) = '1' then
+          img_present <= '0' when sd_img_size = x"00000000" else '1';
+        end if;
+
+        if sd_img_mounted_d = '0' and sd_img_mounted(0) = '1' then
+          sd_img_size_d <= sd_img_size;
+        end if;
+
+        if (sd_img_mounted(0) /= sd_img_mounted_d) or
+          (disk_chg_trg_d = '0' and disk_chg_trg = '1') then
+            sd_change  <= '1';
+            else
+            sd_change  <= '0';
+        end if;
+
+        if unsigned(sd_img_size_d) >= to_unsigned(333744, sd_img_size_d'length) then  -- g64 disk selected
+          disk_g64 <= '1';
+        else
+          disk_g64 <= '0';
+        end if;
+
+        if (disk_g64 /= disk_g64_d) then
+          c1541_reset  <= '1'; -- reset needed after G64 change
+        else
+          c1541_reset  <= '0';
+        end if;
       end if;
   end if;
 end process;
 
-c1541_sd_inst : entity work.c1541_sd
-port map
- (
-    clk32         => clk_sys,
-    reset         => disk_reset,
-    pause         => loader_busy,
-    ce            => '0',
-    ds            => int_iec_drv,
+yes_c1541: if C1541 /= 0 generate
+  c1541_sd_inst : entity work.c1541_sd
+  port map
+  (
+      clk32         => clk_sys,
+      reset         => disk_reset,
+      pause         => loader_busy,
+      ce            => '0',
+      ds            => int_iec_drv,
 
-    disk_num      => (others =>'0'),
-    disk_change   => sd_change, 
-    disk_mount    => img_present,
-    disk_readonly => system_floppy_wprot(0),
-    disk_g64      => disk_g64,
+      disk_num      => (others =>'0'),
+      disk_change   => sd_change, 
+      disk_mount    => img_present,
+      disk_readonly => system_floppy_wprot(0),
+      disk_g64      => disk_g64,
 
-    iec_atn_i     => c64_iec_atn,
-    iec_data_i    => c64_iec_data and ext_iec_data,
-    iec_clk_i     => c64_iec_clk and ext_iec_clk,
+      iec_atn_i     => c64_iec_atn,
+      iec_data_i    => c64_iec_data and ext_iec_data,
+      iec_clk_i     => c64_iec_clk and ext_iec_clk,
 
-    iec_data_o    => drive_iec_data_o,
-    iec_clk_o     => drive_iec_clk_o,
+      iec_data_o    => drive_iec_data_o,
+      iec_clk_o     => drive_iec_clk_o,
 
-    -- Userport parallel bus to 1541 disk
-    par_data_i    => drive_par_i,
-    par_stb_i     => drive_stb_i,
-    par_data_o    => drive_par_o,
-    par_stb_o     => drive_stb_o,
+      -- Userport parallel bus to 1541 disk
+      par_data_i    => drive_par_i,
+      par_stb_i     => drive_stb_i,
+      par_data_o    => drive_par_o,
+      par_stb_o     => drive_stb_o,
 
-    sd_lba        => disk_lba,
-    sd_rd         => c1541_sd_rd,
-    sd_wr         => c1541_sd_wr,
-    sd_ack        => sd_busy,
+      unsigned(sd_lba) => disk_lba,
+      sd_rd         => c1541_sd_rd,
+      sd_wr         => c1541_sd_wr,
+      sd_ack        => sd_busy,
+      sd_done       => sd_done,
 
-    sd_buff_addr  => sd_byte_index,
-    sd_buff_dout  => sd_rd_data,
-    sd_buff_din   => sd_wr_data,
-    sd_buff_wr    => sd_rd_byte_strobe,
+      sd_buff_addr  => sd_byte_index,
+      sd_buff_dout  => std_logic_vector(sd_rd_data),
+      unsigned(sd_buff_din) => disk_sd_wr_data,
+      sd_buff_wr    => sd_rd_byte_strobe,
 
-    led           => led1541,
-    ext_en        => ext_en,
-    c1541rom_cs   => c1541rom_cs,
-    c1541rom_addr => c1541rom_addr,
-    c1541rom_data => c1541rom_data
-);
+      led           => led1541,
+      ext_en        => ext_en,
+      c1541rom_cs   => c1541rom_cs,
+      c1541rom_addr => c1541rom_addr,
+      c1541rom_data => c1541rom_data
+  );
 
-sd_lba <= loader_lba when loader_busy = '1' else disk_lba;
-sd_rd(0) <= c1541_sd_rd;
-sd_wr(0) <= c1541_sd_wr;
-ext_en <= '1' when dos_sel(0) = '0' else '0'; -- dolphindos, speeddos
+  ext_en <= '1' when dos_sel(0) = '0' else '0'; -- dolphindos, speeddos
+else generate
+  disk_lba <= (others => '0');
+  c1541_sd_rd <= '0';
+  c1541_sd_wr <= '0';
+  drive_par_o <= (others => '1');
+  drive_stb_o <= '1';
+  disk_sd_wr_data <= (others => '0'); 
+	drive_iec_data_o <= '1';
+	drive_iec_clk_o <= '1';
+  ext_en <= '0';
+end generate yes_c1541;
+
 sdc_iack <= int_ack(3);
 
 sd_card_inst: entity work.sd_card
 generic map (
-    CLK_DIV  => 1
+    CLK_DIV  => 0,
+    SIMULATE => 0,
+    IMAGE_FIFO_BITS => 9
   )
     port map (
-    rstn            => pll_locked_hid, 
+    rstn            => pll_locked_hid,
     clk             => clk_sys,
   
     -- SD card signals
@@ -763,12 +776,21 @@ generic map (
     -- output file/image information. Image size is e.g. used by fdc to 
     -- translate between sector/track/side and lba sector
     image_size(31 downto 0) => sd_img_size,           -- length of image file
-    image_mounted(6 downto 0)=> sd_img_mounted,
+    image_mounted => sd_img_mounted,
+
+    rom_image_selection_strobe => open,
+    rom_image_selected => open,
+    rom_image_accepted => '0',
+    rom_image_data_available => open,
+    rom_image_data => open,
+    rom_image_data_strobe => '0',
 
     -- user read sector command interface (sync with clk)
-    rstart          => '0' & sd_rd,
-    wstart          => '0' & sd_wr, 
+    rstart          => sd_rd,
+    wstart          => sd_wr, 
     rsector         => sd_lba,
+    rsrc            => open, -- source currently being process and for which 
+
     rbusy           => sd_busy,
     rdone           => sd_done,           --  done from sd reader acknowledges/clears start
 
@@ -782,8 +804,83 @@ generic map (
 audio_div  <= to_unsigned(342,9) when ntscMode = '1' else to_unsigned(327,9);
 
 cass_snd <= cass_read and not cass_run and  system_tape_sound   and not cass_finish;
-audio_l <= audio_data_l or (5x"00" & cass_snd & 12x"00000");
-audio_r <= audio_data_r or (5x"00" & cass_snd & 12x"00000");
+
+yes_digimax: if DIGIMAX /= 0 generate
+process(clk_sys)
+    variable dac_index : integer range 0 to 3;
+begin
+    if rising_edge(clk_sys) then
+        old_ioe <= IOE;
+        ioe_we <= (not old_ioe) and IOE and ram_we;
+
+        old_iof <= IOF;
+        iof_we <= (not old_iof) and IOF and ram_we;
+
+        pc2_n_o_d <= pc2_n_o;
+        if system_digimax = "00" or reset_n = '0' then
+            dac <= (others => (others => '0'));
+            sact <= (others => '0');
+        elsif ((system_digimax(1) = '1' and iof_we = '1') or 
+               (system_digimax(1) = '0' and ioe_we = '1')) and c64_addr(2) = '0' then
+            dac_index := to_integer(unsigned(c64_addr(1 downto 0)));
+            dac(dac_index) <= resize(unsigned(c64_data_out), 9);
+        elsif system_digimax = "11" and pc2_n_o = '0' and pc2_n_o_d = '1' then
+            dac_index := to_integer(unsigned'(not c64_iec_atn & pa2_o));
+            dac(dac_index) <= resize(unsigned(pb_o), 9);
+            if unsigned(c64_data_out) /= 0 then
+                sact(to_integer(unsigned(c64_addr(1 downto 0)))) <= '1';
+            end if;
+        end if;
+
+        -- Guess mono/stereo/4-channel modes
+        if unsigned(sact) < 2 then
+            dac_l <= unsigned(dac(0)) + unsigned(dac(0));
+            dac_r <= unsigned(dac(0)) + unsigned(dac(0));
+        elsif unsigned(sact) < 3 then
+            dac_l <= unsigned(dac(1)) + unsigned(dac(1));
+            dac_r <= unsigned(dac(0)) + unsigned(dac(0));
+        else
+            dac_l <= unsigned(dac(1)) + unsigned(dac(2));
+            dac_r <= unsigned(dac(0)) + unsigned(dac(3));
+        end if;
+    end if;
+end process;
+
+else generate
+  dac_l <= (others => '0');
+  dac_r <= (others => '0');
+end generate yes_digimax;
+
+process(clk_sys)
+    variable dac_index : integer range 0 to 3;
+    variable alm, arm : signed(16 downto 0);
+begin
+    if rising_edge(clk_sys) then
+        alm := signed(audio_data_l(17) & std_logic_vector(audio_data_l(17 downto 2))) 
+               + signed(std_logic_vector'("00") & std_logic_vector(dac_l) & std_logic_vector'("000000")) 
+               + signed((0 => cass_snd) & std_logic_vector'("000000000"));
+
+        arm := signed(audio_data_r(17) & std_logic_vector(audio_data_r(17 downto 2))) 
+               + signed(std_logic_vector'("00") & std_logic_vector(dac_r) & std_logic_vector'("000000")) 
+               + signed((0 => cass_snd) & std_logic_vector'("000000000"));
+        
+        if (alm(16) xor alm(15)) = '1' then
+            alo <= alm(16) & (alm(15) & alm(15) & alm(15) & alm(15) & alm(15) & alm(15) 
+                              & alm(15) & alm(15) & alm(15) & alm(15) & alm(15) & alm(15) 
+                              & alm(15) & alm(15) & alm(15));
+        else
+            alo <= alm(15 downto 0);
+        end if;
+
+        if (arm(16) xor arm(15)) = '1' then
+            aro <= arm(16) & (arm(15) & arm(15) & arm(15) & arm(15) & arm(15) & arm(15) 
+                              & arm(15) & arm(15) & arm(15) & arm(15) & arm(15) & arm(15) 
+                              & arm(15) & arm(15) & arm(15));
+        else
+            aro <= arm(15 downto 0);
+        end if;
+    end if;
+end process;
 
 video_inst: entity work.video 
 port map(
@@ -797,12 +894,12 @@ port map(
       vs_in_n   => vsync,
       de_in     => '1',
 
-      r_in      => std_logic_vector(r(7 downto 4)),
-      g_in      => std_logic_vector(g(7 downto 4)),
-      b_in      => std_logic_vector(b(7 downto 4)),
+      r_in      => r(7 downto 4),
+      g_in      => g(7 downto 4),
+      b_in      => b(7 downto 4),
 
-      audio_l => audio_l,  -- interface C64 core specific
-      audio_r => audio_r,
+      audio_l => alo,
+      audio_r => aro,
       osd_status => osd_status,
 
       mcu_start => mcu_start,
@@ -824,7 +921,7 @@ addr <= cart_addr
            when io_cycle = '1' and cart_mem_req = '1' else
         io_cycle_addr
            when io_cycle = '1' else
-        reu_ram_addr(22 downto 0)
+        reu_ram_addr
            when ext_cycle = '1' else
         cart_addr;
 
@@ -844,15 +941,13 @@ we <= cart_we
          when ext_cycle = '1' else
       cart_we;
 
-din <= std_logic_vector(cart_wrdata)
+din <= cart_wrdata
            when io_cycle = '1' and cart_mem_req = '1' else
-       std_logic_vector(io_cycle_data)
+       io_cycle_data
            when io_cycle = '1' else
-       std_logic_vector(reu_ram_dout)
+       reu_ram_dout
            when ext_cycle = '1' else
-       std_logic_vector(cart_wrdata);
-
-sdram_data <= unsigned(dout);
+       cart_wrdata;
 
 dram_inst: entity work.sdram8
    port map(
@@ -869,14 +964,13 @@ dram_inst: entity work.sdram8
     sd_cas    => O_sdram_cas_n, -- columns address select
     -- cpu/chipset interface
     clk       => clk64,         -- sdram is accessed at 64MHz
-    reset_n   => pll_locked,    -- init signal after FPGA config to initialize RAM
+    reset_n   => pll_locked,-- init signal after FPGA config to initialize RAM
     ready     => ram_ready,     -- ram is ready and has been initialized
-    refresh   => idle,          -- chipset requests a refresh cycle
+    refresh   => refresh,          -- chipset requests a refresh cycle
     din       => din,           -- data input from chipset/cpu
-    dout      => dout,
-    addr      => addr,          -- 23 bit word address
-    ds        => "00",
-    cs        => cs,            -- cpu/chipset requests read/wrie
+    dout      => sdram_data,
+    addr      => addr,          -- 25 bit word address
+    ce        => cs,            -- cpu/chipset requests read/wrie
     we        => we             -- cpu/chipset requests write
   );
 
@@ -1017,6 +1111,8 @@ flashclock: entity work.Gowin_rPLL_flash
 pll_locked_comb <= pll_locked_hid and flash_lock;
 leds_n <=  not leds;
 leds(0) <= led1541;
+leds(1) <= ioctl_download;
+leds(5 downto 2) <= (others => '0');
 
 --                    6   5  4  3  2  1  0
 --                  TR3 TR2 TR RI LE DN UP digital c64 
@@ -1031,7 +1127,7 @@ joyUsb1A    <= "00" & '0' & joystick1(5) & joystick1(4) & "00"; -- Y,X button
 joyUsb2A    <= "00" & '0' & joystick2(5) & joystick2(4) & "00"; -- Y,X button
 
 -- send external DB9 joystick port to µC
-db9_joy <= 6x"00" when ext_iec_en = "01" else not(io(5) & io(0), io(2), io(1), io(4), io(3));
+db9_joy <= (others => '0') when ext_iec_en = "01" else not(io(5) & io(0) & io(2) & io(1) & io(4) & io(3));
 
 process(clk_sys)
 begin
@@ -1091,22 +1187,22 @@ pot4 <= pd2 when joyswap = '1' else pd4;
 pd1 <=    joystick1_x_pos(7 downto 0) when port_1_sel = "1000" else
           joystick2_x_pos(7 downto 0) when port_1_sel = "1001" else
           ('0' & std_logic_vector(mouse_x_pos(6 downto 1)) & '0') when port_1_sel = "0111" else
-          x"ff" when port_1_sel < 7 and joyA(5) = '1' else x"00";
+          x"ff" when unsigned(port_1_sel) < 7 and joyA(5) = '1' else x"00";
 
 pd2 <=    joystick1_y_pos(7 downto 0) when port_1_sel = "1000" else
           joystick2_y_pos(7 downto 0) when port_1_sel = "1001" else
           ('0' & std_logic_vector(mouse_y_pos(6 downto 1)) & '0') when port_1_sel = "0111" else
-          x"ff" when port_1_sel < 7 and joyA(6) = '1' else x"00";
+          x"ff" when unsigned(port_1_sel) < 7 and joyA(6) = '1' else x"00";
 
 pd3 <=    joystick1_x_pos(7 downto 0) when port_2_sel = "1000" else
           joystick2_x_pos(7 downto 0) when port_2_sel = "1001" else
           ('0' & std_logic_vector(mouse_x_pos(6 downto 1)) & '0') when port_2_sel = "0111" else
-          x"ff" when port_2_sel < 7 and joyB(5) = '1' else x"00";
+          x"ff" when unsigned(port_2_sel) < 7 and joyB(5) = '1' else x"00";
 
 pd4 <=    joystick1_y_pos(7 downto 0) when port_2_sel = "1000" else
           joystick2_y_pos(7 downto 0) when port_2_sel = "1001" else
           ('0' & std_logic_vector(mouse_y_pos(6 downto 1)) & '0') when port_2_sel = "0111" else
-          x"ff" when port_2_sel < 7 and joyB(6) = '1' else x"00";
+          x"ff" when unsigned(port_2_sel) < 7 and joyB(6) = '1' else x"00";
 
 process(clk_sys, reset_n)
  variable mov_x: signed(6 downto 0);
@@ -1239,6 +1335,11 @@ hid_inst: entity work.hid
   system_int_iec_drv  => int_iec_drv,
   system_reu_wrap     => reu_wrap,
   system_run_prg      => run_prg,
+  system_clear_ram    => clear_ram,
+  system_boot_easyflash=> boot_easyflash,
+  system_autosave     => open,
+  system_save_cartridge => open,
+  system_digimax        => system_digimax,
 
   -- port io (used to expose rs232)
   port_status       => serial_status,
@@ -1258,10 +1359,10 @@ hid_inst: entity work.hid
   color               => ws2812_color
 );
 
-ext_drive_interface <= '1' when ext_iec_en /= 0 else '0';
+ext_drive_interface <= '1' when ext_iec_en /= "00" else '0';
 
 process(clk_sys)
-variable toX:	integer;
+variable toX:	integer := 0;
 begin
   if rising_edge(clk_sys) then
     c64_iec_clk_old   <= c64_iec_clk;
@@ -1286,11 +1387,12 @@ end process;
 uart_en <= system_up9600(2) or system_up9600(1);
 uart_oe <= not ram_we and uart_cs and uart_en;
 io_data <=  unsigned(cart_data) when cart_oe = '1' else
+            unsigned(reu_dout)  when reu_oe = '1' else
             unsigned(midi_data) when (midi_oe and midi_en) = '1' else
-            uart_data when uart_oe = '1' else
-            unsigned(reu_dout);
+            unsigned(uart_data) when uart_oe = '1' else
+            x"FF";
 c64rom_wr <= load_rom and ioctl_download and ioctl_wr when ioctl_addr(16 downto 14) = "000" else '0';
-sid_fc_lr <= 13x"0600" - (3x"0" & sid_fc_offset & 7x"00") when sid_filter(2) = '1' else (others => '0');
+sid_fc_lr <= std_logic_vector(to_unsigned(16#600#, sid_fc_lr'length) - unsigned("000" & sid_fc_offset & "0000000")) when sid_filter(2) = '1' else (others => '0');
 
 fpga64_sid_iec_inst: entity work.fpga64_sid_iec
   generic map (
@@ -1304,8 +1406,8 @@ fpga64_sid_iec_inst: entity work.fpga64_sid_iec
   pause        => '0',
   pause_out    => c64_pause,
 
-  usb_key      => key, -- usb_key,
-  kbd_strobe   => key_strobe, -- ,kbd_strobe,
+  usb_key      => key,
+  kbd_strobe   => key_strobe,
   kbd_reset    => not reset_n,
   shift_mod    => not shift_mod,
 
@@ -1317,7 +1419,7 @@ fpga64_sid_iec_inst: entity work.fpga64_sid_iec
   ramWE        => ram_we,
   io_cycle     => io_cycle,
   ext_cycle    => ext_cycle,
-  refresh      => idle,
+  refresh      => refresh,
 
   cia_mode     => cia_mode,
   turbo_mode   => ((turbo_mode(1) and not disk_access) & turbo_mode(0)),
@@ -1331,19 +1433,17 @@ fpga64_sid_iec_inst: entity work.fpga64_sid_iec
   r            => r,
   g            => g,
   b            => b,
-  debugX       => open,
-	debugY       => open,
 
   phi          => phi,
-  phi2_p       => phi2_p, -- Phi 2 positive edge
-  phi2_n       => phi2_n, -- Phi 2 negative edge
+  phi2_p       => open,
+  phi2_n       => phi2_n,
 
   game         => game,
   exrom        => exrom,
   io_rom       => io_rom,
   io_ext       => reu_oe or cart_oe or uart_oe or (midi_oe and midi_en),
   io_data      => io_data,
-  irq_n        => '0' when midi_irq_n = '0' and midi_en = '1' else '1',
+  irq_n        => midi_irq_n or (not midi_en),
   nmi_n        => not nmi and (uart_irq or not uart_en), -- and (midi_nmi_n or not midi_en),
   nmi_ack      => nmi_ack,
   romL         => romL,
@@ -1410,8 +1510,8 @@ fpga64_sid_iec_inst: entity work.fpga64_sid_iec
   iec_data_i   => drive_iec_data,
   iec_clk_i    => drive_iec_clk,
 
-  c64rom_addr  => ioctl_addr(13 downto 0),
-  c64rom_data  => ioctl_data,
+  c64rom_addr  => std_logic_vector(ioctl_addr(13 downto 0)),
+  c64rom_data  => std_logic_vector(ioctl_data),
   c64rom_wr    => c64rom_wr,
 
   cass_motor   => cass_motor,
@@ -1427,10 +1527,14 @@ begin
   end if;
 end process;
 
-reu_oe  <= '1' when IOF = '1' and reu_cfg /= 0 else '0';
+reu_oe  <= '1' when IOF = '1' and reu_cfg /= "00" else '0';
 reu_ram_ce <= not ext_cycle_d and ext_cycle and dma_req;
 
+yes_reu: if REU /= 0 generate
 reu_inst: entity work.reu
+generic map(
+  REU_ADDR => unsigned'("00" & REU_ADDR)
+)
 port map(
     clk       => clk_sys,
     reset     => not reset_n,
@@ -1445,9 +1549,9 @@ port map(
     dma_we    => dma_we,
   
     ram_cycle => ext_cycle,
-    ram_addr  => reu_ram_addr,
+    ram_addr(22 downto 0) => reu_ram_addr,
     ram_dout  => reu_ram_dout,
-    ram_din   => dout,
+    ram_din   => sdram_data,
     ram_we    => reu_ram_we,
     
     cpu_addr  => c64_addr, 
@@ -1458,6 +1562,17 @@ port map(
     
     irq       => reu_irq
   ); 
+else generate
+  dma_req <= '0';
+  dma_addr <= (others => '0');
+  dma_dout <= (others => '1');
+  dma_we <= '0';
+  reu_ram_addr <= (others => '0');
+  reu_ram_dout <= (others => '1');
+  reu_ram_we   <= '0';
+  reu_dout  <= (others => '0');
+  reu_irq   <= '0';
+end generate yes_reu;
 
 -- c1541 ROM's SPI Flash
 -- TN20k  Winbond 25Q64JVIQ
@@ -1485,8 +1600,13 @@ port map(
 cid <= cart_id when cart_attached = '1' else x"63" when georam ='1' else x"FF";
 
 cartridge_inst: entity work.cartridge
-port map
-  (
+generic map(
+  RAM_ADDR => unsigned'(RAM_ADDR),
+  CRM_ADDR => unsigned'(CRM_ADDR),
+  CRT_ADDR => unsigned'(CRT_ADDR),
+  GEO_ADDR => unsigned'(GEO_ADDR)
+)
+port map(
     clk32           => clk_sys,
     reset_n         => reset_n,
   
@@ -1499,7 +1619,7 @@ port map
     cart_bank_num   => cart_bank_num,
     cart_bank_addr  => ioctl_load_addr(20 downto 13),
     cart_bank_wr    => cart_hdr_wr,
-    cart_boot       => '0',
+    cart_boot       => boot_easyflash,
 
     exrom           => exrom,
     game            => game,
@@ -1516,7 +1636,7 @@ port map
     mem_in      => sdram_data,
     mem_out     => cart_wrdata,
     mem_addr(22 downto 0) => cart_addr,
-    mem_req     => cart_mem_req,
+    mem_req     => open,
     mem_cycle   => io_cycle,
     IO_rom      => io_rom,
     IO_rd       => cart_oe,
@@ -1531,13 +1651,13 @@ port map
     nmi_ack     => nmi_ack
   );
 
-midi_en <= '1' when st_midi /= 0 else '0';
+midi_en <= '1' when st_midi /= "000" else '0';
 
 yes_midi: if MIDI /= 0 generate
   midi_inst : entity work.c64_midi
   port map (
     clk32   => clk_sys,
-    reset   => '1' when reset_n = '0' or midi_en = '0' else '0',
+    reset   => (not reset_n) or (not midi_en),
     Mode    => st_midi,
     E       => phi,
     IOE     => IOE and midi_en,
@@ -1563,17 +1683,22 @@ end generate yes_midi;
 crt_inst : entity work.loader_sd_card
 port map (
   clk               => clk_sys,
-  reset             => por,
+  reset             => std_logic(system_reset(1) or not pll_locked),
 
-  sd_lba            => loader_lba,
-  sd_rd             => sd_rd(6 downto 1),
-  sd_wr             => sd_wr(6 downto 1),
+  sd_lba            => sd_lba,
+  sd_rd             => sd_rd,
+  sd_wr             => sd_wr,
   sd_busy           => sd_busy,
   sd_done           => sd_done,
 
   sd_byte_index     => sd_byte_index,
   sd_rd_data        => sd_rd_data,
   sd_rd_byte_strobe => sd_rd_byte_strobe,
+  sd_wr_data        => sd_wr_data,
+  c1541_lba         => std_logic_vector(disk_lba),
+  c1541_sd_rd       => c1541_sd_rd,
+  c1541_sd_wr       => c1541_sd_wr,
+  c1541_sd_wr_data  => std_logic_vector(disk_sd_wr_data),
 
   sd_img_mounted    => sd_img_mounted,
   loader_busy       => loader_busy,
@@ -1584,14 +1709,12 @@ port map (
   load_flt          => load_flt,
   load_reu          => load_reu,
   sd_img_size       => sd_img_size,
-  leds              => leds(5 downto 1),
-  img_select        => open,
 
   ioctl_download    => ioctl_download,
-  ioctl_addr        => ioctl_addr,
-  ioctl_data        => ioctl_data,
+  ioctl_addr(22 downto 0) => ioctl_addr,
+  ioctl_dout        => ioctl_data,
   ioctl_wr          => ioctl_wr,
-  ioctl_wait        => ioctl_req_wr or reset_wait or ioctl_req_rd
+  ioctl_wait        => ioctl_req_wr or reset_wait
 );
 
 process(clk_sys)
@@ -1600,6 +1723,7 @@ begin
     old_download <= ioctl_download;
     io_cycleD <= io_cycle;
     cart_hdr_wr <= '0';
+    detach_reset_d <= detach_reset;
 
     if io_cycle = '0' and io_cycleD = '1' then
       io_cycle_ce <= '1';
@@ -1618,86 +1742,102 @@ begin
           io_cycle_data <= ioctl_data;
         end if;
       end if;
-
-      if ioctl_req_rd = '1' then
-        io_cycle_addr <= ioctl_load_addr;
-        ioctl_rd_en <= '1';
-      end if;
     end if;
 
     if io_cycle = '1' then
       io_cycle_ce <= '0';
       io_cycle_we <= '0';
-      ioctl_rd_en <= '0';
-    end if;
-
-    if ioctl_rd = '1' then
-      if ioctl_addr = 0 then
-        ioctl_load_addr <= CRT_ADDR;
-      end if;
-      ioctl_req_rd <= '1';
-    end if;
-
-    rd_cyc <= rd_cyc(1 downto 0) & (io_cycle and io_cycle_ce and ioctl_rd_en);
-
-    if rd_cyc(2) = '1' then
-      ioctl_din <= std_logic_vector(sdram_data);
-      ioctl_req_rd <= '0';
-      ioctl_load_addr <= ioctl_load_addr + 1;
     end if;
 
     if ioctl_wr = '1' then
       if load_prg = '1' then
         -- PRG header
         -- Load address low-byte
-          if ioctl_addr = 0 then
-              ioctl_load_addr(7 downto 0) <= ioctl_data;
-              inj_end(7 downto 0)  <= ioctl_data; 
+        if ioctl_addr = to_unsigned(0, ioctl_addr'length) then
+          ioctl_load_addr(7 downto 0) <= ioctl_data;
+          inj_end(7 downto 0)  <= ioctl_data;
           -- Load address high-byte
-          elsif ioctl_addr = 1 then
-              ioctl_load_addr(22 downto 8) <= 7x"00" & ioctl_data;
-              inj_end(15 downto 8) <= ioctl_data;
-          else
-              ioctl_req_wr <= '1';
-              inj_end <= inj_end + 1;
-          end if;
-      end if;
+        elsif ioctl_addr = to_unsigned(1, ioctl_addr'length) then
+          ioctl_load_addr(ioctl_load_addr'high downto 8) <=
+            (ioctl_load_addr(ioctl_load_addr'high downto (8 + ioctl_data'length))'range => '0') & ioctl_data;
+          inj_end(15 downto 8) <= ioctl_data;
+        else
+          ioctl_req_wr <= '1';
+          inj_end <= inj_end + 1;
+        end if;
 
-      if load_crt = '1' then
-        if ioctl_addr = 0 then
+      elsif load_crt = '1' then
+        if ioctl_addr = to_unsigned(0, ioctl_addr'length) then
           ioctl_load_addr <= CRT_ADDR;
           cart_blk_len <= (others => '0');
           cart_hdr_cnt <= (others => '0');
         end if;
 
-        if(ioctl_addr = 23x"00016") then cart_id_hi <= ioctl_data; end if;
-        if(ioctl_addr = 23x"00017") then cart_id <= x"FF" when cart_id_hi /= 0 else ioctl_data; end if;
-        if(ioctl_addr = 23x"00018") then cart_exrom <= ioctl_data(0); end if;
-        if(ioctl_addr = 23x"00019") then cart_game <= ioctl_data(0); end if;
+        if unsigned(ioctl_addr) = to_unsigned(16#16#, ioctl_addr'length) then
+          cart_id_hi <= ioctl_data;
+        end if;
 
-        if(ioctl_addr >= 23x"00040") then
-          if (unsigned(cart_blk_len) = 0) or (unsigned(cart_hdr_cnt) /= 0) then
-              cart_hdr_cnt <= cart_hdr_cnt +1;
-              if(cart_hdr_cnt = 6)  then cart_blk_len <= ioctl_data & x"00"; end if;
-              if(cart_hdr_cnt = 11) then cart_bank_num <= ioctl_data; end if;
-              if(cart_hdr_cnt = 12) then cart_bank_hi <= '1' when ioctl_data > x"80" else '0'; end if;
-              if(cart_hdr_cnt = 14) then cart_bank_16k <= '1' when ioctl_data > x"20" else '0'; end if;
-              if(cart_hdr_cnt = 15) then cart_hdr_wr <= '1'; end if;
+        if ioctl_addr = to_unsigned(16#17#, ioctl_addr'length) then
+          if cart_id_hi /= to_unsigned(0, cart_id_hi'length) then
+            cart_id <= x"FF";
           else
+            cart_id <= ioctl_data;
+          end if;
+        end if;
+
+        if ioctl_addr = to_unsigned(16#18#, ioctl_addr'length) then
+          cart_exrom <= ioctl_data(0);
+        end if;
+
+        if ioctl_addr = to_unsigned(16#19#, ioctl_addr'length) then
+          cart_game <= ioctl_data(0);
+        end if;
+
+        if ioctl_addr >= to_unsigned(16#40#, ioctl_addr'length) then
+            if cart_blk_len = to_unsigned(0, cart_blk_len'length) or 
+            cart_hdr_cnt /= to_unsigned(0, cart_hdr_cnt'length) then
+              cart_hdr_cnt <= cart_hdr_cnt + 1;
+
+              if cart_hdr_cnt = to_unsigned(6, cart_hdr_cnt'length) then
+                cart_blk_len <= ioctl_data & x"00";
+              end if;
+
+              if cart_hdr_cnt = to_unsigned(11, cart_hdr_cnt'length) then
+                cart_bank_num <= ioctl_data;
+              end if;
+
+              if cart_hdr_cnt = to_unsigned(12, cart_hdr_cnt'length) then
+                if ioctl_data > to_unsigned(16#80#, ioctl_data'length) then
+                  cart_bank_hi <= '1';
+                else
+                  cart_bank_hi <= '0';
+                end if;
+              end if;
+
+              if cart_hdr_cnt = to_unsigned(14, cart_hdr_cnt'length) then
+                if ioctl_data > to_unsigned(16#20#, ioctl_data'length) then
+                  cart_bank_16k <= '1';
+                else
+                  cart_bank_16k <= '0';
+                end if;
+              end if;
+
+              if unsigned(cart_hdr_cnt) = to_unsigned(15, cart_hdr_cnt'length) then
+                cart_hdr_wr <= '1';
+              end if;
+            else
               cart_blk_len <= cart_blk_len - 1;
               ioctl_req_wr <= '1';
           end if;
         end if;
-      end if;
 
-      if load_tap = '1' then
-        if ioctl_addr = 0  then ioctl_load_addr <= TAP_ADDR; end if;
-        if ioctl_addr = 12 then tap_version <= ioctl_data(1 downto 0); end if;
+      elsif load_tap = '1' then
+        if ioctl_addr = to_unsigned(0, ioctl_addr'length) then ioctl_load_addr <= TAP_ADDR; end if;
+        if ioctl_addr = to_unsigned(12, ioctl_addr'length) then tap_version <= std_logic_vector(ioctl_data(1 downto 0)); end if;
         ioctl_req_wr <= '1';
-      end if;
 
-      if load_reu = '1' then
-        if ioctl_addr = 0 then ioctl_load_addr <= REU_ADDR; end if;
+      elsif load_reu = '1' then
+        if ioctl_addr = to_unsigned(0, ioctl_addr'length) then ioctl_load_addr <= REU_ADDR; end if;
         ioctl_req_wr <= '1';
       end if;
 
@@ -1715,33 +1855,39 @@ begin
       ioctl_load_addr <= (others => '0');
     end if;
 
-    if inj_meminit = '1' and ioctl_req_wr = '0' then
-            -- finish at $100
-            if ioctl_load_addr(15 downto 0) = x"0100" then 
-                inj_meminit <= '0'; 
-            end if;
-            -- Initialize BASIC pointers to simulate the BASIC LOAD command
-            case ioctl_load_addr(7 downto 0) is
+    if inj_meminit = '1' then
+      if ioctl_req_wr = '0' then
+        -- check if done
+        if ioctl_load_addr(15 downto 0) = x"0100" then
+          inj_meminit <= '0';
+        else
+          ioctl_req_wr <= '1';
+          -- Initialize BASIC pointers to simulate the BASIC LOAD command
+          case ioctl_load_addr(7 downto 0) is
             -- TXT (2B-2C)
             -- Set these two bytes to $01, $08 just as they would be on reset (the BASIC LOAD command does not alter these)
-            when x"2b" => inj_meminit_data <= X"01";ioctl_req_wr <= '1';
-            when x"2c" => inj_meminit_data <= X"08";ioctl_req_wr <= '1';
+            when x"2B" => inj_meminit_data <= x"01";
+            when x"2C" => inj_meminit_data <= x"08";
             -- SAVE_START (AC-AD)
             -- Set these two bytes to zero just as they would be on reset (the BASIC LOAD command does not alter these)
-            when x"ac"|x"ad" => inj_meminit_data <= X"00";ioctl_req_wr <= '1';
+            when x"AC" | x"AD" => inj_meminit_data <= x"00";
             -- VAR (2D-2E), ARY (2F-30), STR (31-32), LOAD_END (AE-AF)
             -- Set these just as they would be with the BASIC LOAD command (essentially they are all set to the load end address)
-            when x"2d"|x"2f"|x"31"|x"ae" => inj_meminit_data <= inj_end(7 downto 0);ioctl_req_wr <= '1';
-            when x"2e"|x"30"|x"32"|x"af" => inj_meminit_data <= inj_end(15 downto 8);ioctl_req_wr <= '1';
+            when x"2D" | x"2F" | x"31" | x"AE" => inj_meminit_data <= inj_end(7 downto 0);
+            when x"2E" | x"30" | x"32" | x"AF" => inj_meminit_data <= inj_end(15 downto 8);
+            when others =>
+              ioctl_req_wr <= '0';
               -- advance the address
-            when others => ioctl_load_addr <= ioctl_load_addr + 1;
+              ioctl_load_addr <= ioctl_load_addr + 1;
           end case;
+        end if;
+      end if;
     end if;
 
     old_meminit <= inj_meminit;
     start_strk  <= '1' when old_meminit = '1' and inj_meminit = '0' else '0';
 
-    if detach_d = '0' and detach = '1' then
+    if detach_reset_d = '0' and detach_reset = '1' then
       cart_attached <= '0';
     end if;
 
@@ -1755,12 +1901,12 @@ begin
     if erasing = '1' and ioctl_req_wr = '0' then
       erase_to <= erase_to + 1;
       if erase_to = "11111" then
-          if ioctl_load_addr(16 downto 0) < (erase_cram & x"FFFF") then 
-            ioctl_req_wr <= '1';
-          else
-            erasing <= '0';
-            erase_cram <= '0';
-          end if;
+        if ioctl_load_addr(16 downto 0) < (erase_cram & x"FFFF") then 
+          ioctl_req_wr <= '1';
+        else
+          erasing <= '0';
+          erase_cram <= '0';
+        end if;
       end if;
     end if;
 
@@ -1776,7 +1922,7 @@ begin
       key_strobe <= kbd_strobe;
     end if;
 
-    if act /= 0 then
+    if act /= to_unsigned(0, act'length) then
       to_cnt <= to_cnt + 1;
 
       if to_cnt > 1280000 then
@@ -1795,7 +1941,7 @@ begin
 
         key(7) <= not act(0);-- press/release
 
-        if act >= 9 then
+        if act >= to_unsigned(9, act'length) then
           key_strobe <= kbd_strobe;
         else
           key_strobe <= not key_strobe;
@@ -1816,68 +1962,56 @@ begin
   end if;
 end process;
 
-por <= system_reset(0) or not pll_locked or not ram_ready;
+por <= system_reset(1) or system_reset(0) or not pll_locked or not ram_ready;
 
-process(clk_sys, por)
-variable reset_counter : integer;
+process(clk_sys)
   begin
-    if por = '1' then
-      reset_counter := 0;
-      do_erase <= '0';
-      reset_n <= '0';
-      reset_wait <= '0';
-      force_erase <= '0';
-      detach <= '0';
-    elsif rising_edge(clk_sys) then
-      detach_reset_d <= detach_reset;
+    if rising_edge(clk_sys) then
       old_download_r <= ioctl_download;
 
-      if system_reset(1) = '1' then
-        reset_counter := 100000;
-        do_erase <= '1';
+      if reset_counter = 0 then
+        reset_n <= '1';
+      else
         reset_n <= '0';
-        reset_wait <= '0';
-        force_erase <= '0';
-        detach <= '0';
+      end if;
+
+      if por = '1' or detach_reset = '1' then
+        if system_reset(1) = '1' then
+          do_erase <= '1';
+        end if;
+      reset_counter <= 100000;
       elsif old_download_r = '0' and ioctl_download = '1' and load_prg = '1' then
         do_erase <= '1';
         reset_wait <= '1';
-        reset_counter := 255;
+        reset_counter <= 255;
       elsif ioctl_download = '1' and (load_crt or load_rom) = '1' then
         do_erase <= '1';
-        reset_counter := 255;
-      elsif detach_reset_d = '0' and detach_reset = '1' then
-        do_erase <= '1';
-        reset_counter := 255;
-        detach <= '1';
+        reset_counter <= 255;
       elsif erasing = '1' then 
         force_erase <= '0';
       elsif reset_counter = 0 then
-        reset_n <= '1'; 
         do_erase <= '0';
-        detach <= '0';
-        if reset_wait = '1' and c64_addr = X"FFCF" then reset_wait <= '0'; end if;
+        if reset_wait = '1' and c64_addr = to_unsigned(16#FFCF#, c64_addr'length) then reset_wait <= '0'; end if;
       else
-        reset_n <= '0';
-        reset_counter := reset_counter - 1;
-        if reset_counter = 100 and do_erase = '1' then 
+        reset_counter <= reset_counter - 1;
+        if reset_counter = 100 and (clear_ram = '1' or do_erase = '1') then
           force_erase <= '1'; 
         end if;
       end if;
-  end if;
+    end if;
 end process;
 
 process(clk_sys)
 begin
   if rising_edge(clk_sys) then
     sid_ld_wr <= '0';
-    if ioctl_wr = '1' and load_flt = '1' and ioctl_addr < std_logic_vector(to_unsigned(6144, ioctl_addr'length)) then
+    if ioctl_wr = '1' and load_flt = '1' and ioctl_addr < to_unsigned(6144, ioctl_addr'length) then
         if ioctl_addr(0) = '1' then
-          sid_ld_data(15 downto 8) <= ioctl_data;
-          sid_ld_addr <= ioctl_addr(12 downto 1);
+          sid_ld_data(15 downto 8) <= std_logic_vector(ioctl_data);
+          sid_ld_addr <= std_logic_vector(ioctl_addr(12 downto 1));
           sid_ld_wr <= '1';
         else
-          sid_ld_data(7 downto 0) <= ioctl_data;
+          sid_ld_data(7 downto 0) <= std_logic_vector(ioctl_data);
         end if;
     end if;
 	end if;
@@ -1886,13 +2020,13 @@ end process;
 --------------- TAP -------------------
 
 tap_download <= ioctl_download and load_tap;
-tap_reset <= '1' when reset_n = '0' or tap_download = '1' or tap_last_addr = 0 or cass_finish = '1' or (cass_run = '1'and ((unsigned(tap_last_addr) - unsigned(tap_play_addr)) < 80)) else '0';
+tap_reset <= '1' when reset_n = '0' or tap_download = '1' or tap_last_addr = to_unsigned(0, tap_last_addr'length) or cass_finish = '1' or (cass_run = '1'and ((tap_last_addr - tap_play_addr) < to_unsigned(80, tap_last_addr'length))) else '0';
 tap_loaded <= '1' when tap_play_addr < tap_last_addr else '0';
+tap_io_cycle <= not tap_wrfull and tap_loaded;
 
 process(clk_sys)
 begin
   if rising_edge(clk_sys) then
-      io_cycle_rD <= io_cycle;
       tap_wrreq(1 downto 0) <= tap_wrreq(1 downto 0) sll 1;
 
       if tap_reset = '1' then
@@ -1903,14 +2037,14 @@ begin
         tap_start <= tap_download;
       else
         tap_start <= '0';
-        if io_cycle = '0' and io_cycle_rD = '1' and tap_wrfull = '0' and tap_loaded = '1' then
+        if io_cycle = '0' and io_cycleD = '1' and tap_io_cycle = '1' then
             read_cyc <= '1';
-          end if;
-        if io_cycle = '1' and io_cycle_rD = '1' and read_cyc = '1' then
+        end if;
+        if io_cycle = '1' and io_cycleD = '1' and read_cyc = '1' then
             tap_play_addr <= tap_play_addr + 1;
             read_cyc <= '0';
             tap_wrreq(0) <= '1';
-          end if;
+        end if;
       end if;
   end if;
 end process;
@@ -1935,7 +2069,13 @@ port map (
 );
 
 -- external HW pin UART interface
-uart_rx_muxed <= uart_rx when system_uart = "00" else uart_ext_rx when system_uart = "01" else '1';
+-- 00 BL616 debug UART to ext HW pins
+-- 01 USB-C BL616 UART to Userport UART if ext MPU in use
+-- 10 Userport UART to ext HW pins
+-- 11 6551 UART to ext HW pins 
+-- bl616_jtagsel BL616 USB UART if PMOD MPU in use
+uart_rx_muxed <= uart_rx when system_uart = "00" else '1'; -- uart_ext_rx ("01") not wired
+--uart_ext_tx <= uart_tx_i;
 
 -- UART_RX synchronizer
 process(clk_sys)
@@ -1967,7 +2107,7 @@ begin
     drive_stb_i <= pc2_n_o;
     pb_i <= drive_par_o;
     flag2_n_i <= drive_stb_o;
-  elsif system_up9600 = 0 and (disk_access = '0' or ext_en = '0') then
+  elsif system_up9600 = to_unsigned(0, system_up9600'length) and (disk_access = '0' or ext_en = '0') then
     -- UART 
     -- https://www.pagetable.com/?p=1656
     -- FLAG2 RXD
@@ -1987,7 +2127,7 @@ begin
     pb_i(6) <= not pb_o(1);  -- RTS > CTS
     pb_i(4) <= not pb_o(2);  -- DTR > DCD
     pb_i(7) <= not pb_o(2);  -- DTR > DSR
-  elsif system_up9600 = 1 and (disk_access = '0' or ext_en = '0') then
+  elsif system_up9600 = to_unsigned(1, system_up9600'length) and (disk_access = '0' or ext_en = '0') then
     -- UART UP9600
     -- https://www.pagetable.com/?p=1656
     -- SP1 TXD
@@ -2002,13 +2142,13 @@ begin
     sp2_i <= uart_rx_filtered;
     flag2_n_i <= uart_rx_filtered;
     pb_i(0) <= uart_rx_filtered;
-    elsif system_up9600 = 2 then
+    elsif system_up9600 = to_unsigned(2, system_up9600'length) then
       uart_tx_i <= tx_6551;
       uart_cs <= IOE;
-    elsif system_up9600 = 3 then
+    elsif system_up9600 = to_unsigned(3, system_up9600'length) then
       uart_tx_i  <= tx_6551;
       uart_cs <= IOF;
-    elsif system_up9600 = 4 then
+    elsif system_up9600 = to_unsigned(4, system_up9600'length) then
       uart_tx_i <= tx_6551;
       uart_cs <= IO7;
   end if;
@@ -2057,6 +2197,10 @@ else generate
   tx_6551 <= '1';
   uart_data <= x"FF";
   uart_irq <= '1';
+  serial_status <= (others => '0');
+  serial_tx_available <= (others => '0');
+  serial_tx_data <= (others => '0');
+  serial_rx_available <= (others => '0');
 end generate yes_uart;
 
 end Behavioral_top;

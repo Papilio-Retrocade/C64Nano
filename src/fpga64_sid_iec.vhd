@@ -35,7 +35,6 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-use IEEE.std_logic_unsigned.ALL;
 use IEEE.numeric_std.all;
 
 -- -----------------------------------------------------------------------
@@ -74,7 +73,7 @@ port  (
 	turbo_speed : in  std_logic_vector(1 downto 0);
 
 	-- VGA/SCART interface
-	vic_variant : in std_logic_vector(1 downto 0);
+	vic_variant : in  std_logic_vector(1 downto 0);
 	ntscMode    : in  std_logic;
 	hsync       : out std_logic;
 	vsync       : out std_logic;
@@ -82,9 +81,6 @@ port  (
 	r           : out unsigned(7 downto 0);
 	g           : out unsigned(7 downto 0);
 	b           : out unsigned(7 downto 0);
-	debugX      : out unsigned(9 downto 0);
-	debugY      : out unsigned(8 downto 0);
-
     phi         : out std_logic;
     phi2_p      : out std_logic; -- Phi 2 positive edge
     phi2_n      : out std_logic; -- Phi 2 negative edge
@@ -178,44 +174,43 @@ end fpga64_sid_iec;
 
 architecture rtl of fpga64_sid_iec is
 -- System state machine
-constant CYCLE_EXT0: unsigned(4 downto 0) := to_unsigned( 0, 5);
-constant CYCLE_EXT1: unsigned(4 downto 0) := to_unsigned( 1, 5);
-constant CYCLE_EXT2: unsigned(4 downto 0) := to_unsigned( 2, 5);
-constant CYCLE_EXT3: unsigned(4 downto 0) := to_unsigned( 3, 5);
-constant CYCLE_DMA0: unsigned(4 downto 0) := to_unsigned( 4, 5);
-constant CYCLE_DMA1: unsigned(4 downto 0) := to_unsigned( 5, 5);
-constant CYCLE_DMA2: unsigned(4 downto 0) := to_unsigned( 6, 5);
-constant CYCLE_DMA3: unsigned(4 downto 0) := to_unsigned( 7, 5);
-constant CYCLE_EXT4 : unsigned(4 downto 0) := to_unsigned( 8, 5);
-constant CYCLE_EXT5 : unsigned(4 downto 0) := to_unsigned( 9, 5);
-constant CYCLE_EXT6 : unsigned(4 downto 0) := to_unsigned(10, 5);
-constant CYCLE_EXT7 : unsigned(4 downto 0) := to_unsigned(11, 5);
-constant CYCLE_VIC0 : unsigned(4 downto 0) := to_unsigned(12, 5);
-constant CYCLE_VIC1 : unsigned(4 downto 0) := to_unsigned(13, 5);
-constant CYCLE_VIC2 : unsigned(4 downto 0) := to_unsigned(14, 5);
-constant CYCLE_VIC3 : unsigned(4 downto 0) := to_unsigned(15, 5);
-constant CYCLE_CPU0 : unsigned(4 downto 0) := to_unsigned(16, 5);
-constant CYCLE_CPU1 : unsigned(4 downto 0) := to_unsigned(17, 5);
-constant CYCLE_CPU2 : unsigned(4 downto 0) := to_unsigned(18, 5);
-constant CYCLE_CPU3 : unsigned(4 downto 0) := to_unsigned(19, 5);
-constant CYCLE_CPU4 : unsigned(4 downto 0) := to_unsigned(20, 5);
-constant CYCLE_CPU5 : unsigned(4 downto 0) := to_unsigned(21, 5);
-constant CYCLE_CPU6 : unsigned(4 downto 0) := to_unsigned(22, 5);
-constant CYCLE_CPU7 : unsigned(4 downto 0) := to_unsigned(23, 5);
-constant CYCLE_CPU8 : unsigned(4 downto 0) := to_unsigned(24, 5);
-constant CYCLE_CPU9 : unsigned(4 downto 0) := to_unsigned(25, 5);
-constant CYCLE_CPUA : unsigned(4 downto 0) := to_unsigned(26, 5);
-constant CYCLE_CPUB : unsigned(4 downto 0) := to_unsigned(27, 5);
-constant CYCLE_CPUC : unsigned(4 downto 0) := to_unsigned(28, 5);
-constant CYCLE_CPUD : unsigned(4 downto 0) := to_unsigned(29, 5);
-constant CYCLE_CPUE : unsigned(4 downto 0) := to_unsigned(30, 5);
-constant CYCLE_CPUF : unsigned(4 downto 0) := to_unsigned(31, 5);
+subtype sysCycleDef is unsigned(4 downto 0);
 
-signal sysCycle     : unsigned(4 downto 0) := (others => '0');
-signal preCycle     : unsigned(4 downto 0) := (others => '0');
-attribute syn_preserve : integer;
-attribute syn_preserve of sysCycle : signal is 1;
-attribute syn_preserve of preCycle : signal is 1;
+constant CYCLE_EXT0 : sysCycleDef := to_unsigned(0, 5);
+constant CYCLE_EXT1 : sysCycleDef := to_unsigned(1, 5);
+constant CYCLE_EXT2 : sysCycleDef := to_unsigned(2, 5);
+constant CYCLE_EXT3 : sysCycleDef := to_unsigned(3, 5);
+constant CYCLE_DMA0 : sysCycleDef := to_unsigned(4, 5);
+constant CYCLE_DMA1 : sysCycleDef := to_unsigned(5, 5);
+constant CYCLE_DMA2 : sysCycleDef := to_unsigned(6, 5);
+constant CYCLE_DMA3 : sysCycleDef := to_unsigned(7, 5);
+constant CYCLE_EXT4 : sysCycleDef := to_unsigned(8, 5);
+constant CYCLE_EXT5 : sysCycleDef := to_unsigned(9, 5);
+constant CYCLE_EXT6 : sysCycleDef := to_unsigned(10, 5);
+constant CYCLE_EXT7 : sysCycleDef := to_unsigned(11, 5);
+constant CYCLE_VIC0 : sysCycleDef := to_unsigned(12, 5);
+constant CYCLE_VIC1 : sysCycleDef := to_unsigned(13, 5);
+constant CYCLE_VIC2 : sysCycleDef := to_unsigned(14, 5);
+constant CYCLE_VIC3 : sysCycleDef := to_unsigned(15, 5);
+constant CYCLE_CPU0 : sysCycleDef := to_unsigned(16, 5);
+constant CYCLE_CPU1 : sysCycleDef := to_unsigned(17, 5);
+constant CYCLE_CPU2 : sysCycleDef := to_unsigned(18, 5);
+constant CYCLE_CPU3 : sysCycleDef := to_unsigned(19, 5);
+constant CYCLE_CPU4 : sysCycleDef := to_unsigned(20, 5);
+constant CYCLE_CPU5 : sysCycleDef := to_unsigned(21, 5);
+constant CYCLE_CPU6 : sysCycleDef := to_unsigned(22, 5);
+constant CYCLE_CPU7 : sysCycleDef := to_unsigned(23, 5);
+constant CYCLE_CPU8 : sysCycleDef := to_unsigned(24, 5);
+constant CYCLE_CPU9 : sysCycleDef := to_unsigned(25, 5);
+constant CYCLE_CPUA : sysCycleDef := to_unsigned(26, 5);
+constant CYCLE_CPUB : sysCycleDef := to_unsigned(27, 5);
+constant CYCLE_CPUC : sysCycleDef := to_unsigned(28, 5);
+constant CYCLE_CPUD : sysCycleDef := to_unsigned(29, 5);
+constant CYCLE_CPUE : sysCycleDef := to_unsigned(30, 5);
+constant CYCLE_CPUF : sysCycleDef := to_unsigned(31, 5);
+
+signal sysCycle     : sysCycleDef := CYCLE_EXT0;
+signal preCycle     : sysCycleDef := CYCLE_EXT0;
 signal sysEnable    : std_logic;
 signal rfsh_cycle   : unsigned(1 downto 0);
 
@@ -345,7 +340,8 @@ begin
 
 io_cycle <= '1' when
 	(sysCycle >= CYCLE_EXT0 and sysCycle <= CYCLE_EXT3) or
-	(sysCycle >= CYCLE_EXT4 and sysCycle <= CYCLE_EXT7 and rfsh_cycle /= "00")  else '0';
+	(sysCycle >= CYCLE_EXT4 and sysCycle <= CYCLE_EXT7 and rfsh_cycle /= "00")
+	else '0';
 
 -- -----------------------------------------------------------------------
 -- System state machine, controls bus accesses
@@ -358,10 +354,11 @@ pause_out <= not sysEnable;
 process(clk32)
 begin
 	if rising_edge(clk32) then
-		preCycle <= preCycle+1;
+		preCycle <= preCycle + 1;
 		if preCycle = CYCLE_CPUF then
-		if sysEnable = '1' then
-			rfsh_cycle <= rfsh_cycle + 1;
+			preCycle <= CYCLE_EXT0;
+			if sysEnable = '1' then
+				rfsh_cycle <= rfsh_cycle + 1;
 			end if;
 		end if;
 		
@@ -411,19 +408,14 @@ begin
 		enableCia_p <= '0';
 		enableSid <= '0';
 
-		case sysCycle is
-		when CYCLE_VIC2 =>
+		if sysCycle = CYCLE_VIC2 or sysCycle = CYCLE_CPUE then
 			enableVic <= '1';
-		when CYCLE_CPUE =>
-			enableVic <= '1';
-		when CYCLE_CPUC =>
+		elsif sysCycle = CYCLE_CPUC then
 			enableCia_n <= '1';
-		when CYCLE_CPUF =>
+		elsif sysCycle = CYCLE_CPUF then
 			enableCia_p <= '1';
 			enableSid <= '1';
-		when others =>
-			null;
-		end case;
+		end if;
 	end if;
 end process;
 
@@ -561,11 +553,11 @@ port map (
 	mode6567old => '0',
 	mode6567R8 => ntscMode,
 	mode6572 => '0',
-	
+	variant => vic_variant,
+
 	turbo_en => turbo_en,
 	turbo_state => turbo_state,
-	variant => vic_variant,  -- 00 - NMOS, 01 - HMOS, 10 - old HMOS
-
+	
 	cs => cs_vic,
 	we => cpuWe,
 	lp_n => cia1_pbi(4),
@@ -582,8 +574,7 @@ port map (
 	hsync => hSync,
 	vsync => vSync,
 	colorIndex => vicColorIndex,
-	debugX  => debugX,
-	debugY  => debugY,
+
 	irq_n => irq_vic
 );
 
@@ -880,12 +871,12 @@ ramDout <= cpuDo;
 ramAddr <= systemAddr;
 ramWE   <= systemWe when sysCycle >= CYCLE_CPU0 else '0';
 ramCE   <= cs_ram when sysCycle = CYCLE_VIC0 or cpu_cyc = '1' else '0';
-
-cpu_cyc <= '1' when 
-				(sysCycle = CYCLE_CPU0 and turbo_m(0) = '1' and cs_ram = '1' ) or
-				(sysCycle = CYCLE_CPU4 and turbo_m(1) = '1' and cs_ram = '1' ) or
-				(sysCycle = CYCLE_CPU8 and turbo_m(2) = '1' and cs_ram = '1' ) or
-				(sysCycle = CYCLE_CPUC and (io_enable = '1'  or cs_ram = '1')) else '0';
+cpu_cyc <= '1' when
+              (sysCycle = CYCLE_CPU0 and turbo_m(0) = '1' and cs_ram = '1') or
+              (sysCycle = CYCLE_CPU4 and turbo_m(1) = '1' and cs_ram = '1') or
+              (sysCycle = CYCLE_CPU8 and turbo_m(2) = '1' and cs_ram = '1') or
+              (sysCycle = CYCLE_CPUC and (io_enable or cs_ram) = '1')
+              else '0';
 				
 process(clk32)
 begin
@@ -908,6 +899,7 @@ begin
 					when "00" => turbo_m <= "010";
 					when "01" => turbo_m <= "110";
 					when "10" => turbo_m <= "111";
+					when "11" => turbo_m <= "111"; -- unused
 					when others => turbo_m <= "111";
 				end case;
 			end if;
@@ -920,7 +912,8 @@ cpuDo   <= cpuDo_pre   when dma_active = '0' else dma_dout;
 cpuWe   <= cpuWe_pre   when dma_active = '0' else dma_we;
 
 ext_cycle <= '1' when (sysCycle >= CYCLE_DMA0 and sysCycle <= CYCLE_DMA3) else '0';
-dma_cycle <= '1' when (sysCycle >= CYCLE_CPU0 and sysCycle <= CYCLE_CPUF) and cpuHasBus = '1' and dma_active = '1' else '0';
+dma_cycle <= '1' when (sysCycle >= CYCLE_CPU0 and sysCycle <= CYCLE_CPUF) and cpuHasBus = '1' and dma_active = '1'
+				else '0';
 dma_din   <= cpuDi;
 
 -- -----------------------------------------------------------------------

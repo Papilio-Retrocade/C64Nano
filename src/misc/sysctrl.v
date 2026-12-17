@@ -66,7 +66,12 @@ module sysctrl (
   output reg [2:0]  system_palette,
   output reg [1:0]  system_ext_iec_en,
   output reg [1:0]  system_int_iec_drv,
-  output reg        system_run_prg
+  output reg        system_run_prg,
+  output reg        system_clear_ram,
+  output reg        system_boot_easyflash,
+  output reg        system_autosave,
+  output reg        system_save_cartridge,
+  output reg [1:0]  system_digimax
 );
 
 reg [3:0] state;
@@ -163,7 +168,12 @@ always @(posedge clk) begin
       system_ext_iec_en <= 2'b00;
       system_palette <= 3'd0;
       system_int_iec_drv <= 2'b00;
-      system_run_prg <= 1'b0;
+      system_run_prg <= 1'b1;
+      system_clear_ram <= 1'b1;
+      system_boot_easyflash <= 1'b1;
+      system_autosave <= 1'b0;
+      system_save_cartridge <= 1'b0;
+      system_digimax <= 2'b00;
    end else begin // if (reset)
       //  bring button state into local clock domain
       buttonsD <= buttons;
@@ -219,7 +229,7 @@ always @(posedge clk) begin
             // on e.g. an unprogrammed device
                 if(state == 4'd0) data_out <= 8'h5c;
                 if(state == 4'd1) data_out <= 8'h42;
-                if(state == 4'd2) data_out <= 8'h02;   // core id 2 = C64
+                if(state == 4'd2) data_out <= 8'h02;   // core id 2 = C64 (Retrocade: FPGA-Companion legacy C64 menu)
             end
 
             // CMD 1: there are two MCU controlled LEDs
@@ -319,6 +329,16 @@ always @(posedge clk) begin
                     if(id == "4") system_reu_wrap <= data_in[0];
                     //
                     if(id == "5") system_run_prg <= data_in[0];
+                    // clear RAM
+                    if(id == "6") system_clear_ram <= data_in[0];
+                    // boot easyflash
+                    if(id == "7") system_boot_easyflash <= data_in[0];
+                    //
+                    if(id == "8") system_autosave <= data_in[0];
+                    //
+                    if(id == "9") system_save_cartridge <= data_in[0];
+                    //
+                    if(id == "0") system_digimax <= data_in[1:0];
                 end
             end
 
