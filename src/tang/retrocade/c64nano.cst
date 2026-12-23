@@ -13,12 +13,6 @@
 IO_LOC "clk" H11;
 IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
 
-// Buttons (leave commented - tie '0' internally if no physical buttons)
-//IO_LOC "reset" ;
-//IO_PORT "reset" IO_TYPE=LVCMOS33 PULL_MODE=DOWN BANK_VCCIO=3.3;
-//IO_LOC "user" ;
-//IO_PORT "user" IO_TYPE=LVCMOS33 PULL_MODE=DOWN BANK_VCCIO=3.3;
-
 //=========== HDMI ===============
 IO_LOC "tmds_d_p[0]" M6,T8;
 IO_PORT "tmds_d_p[0]" IO_TYPE=LVCMOS33D PULL_MODE=NONE DRIVE=4 BANK_VCCIO=3.3;
@@ -42,10 +36,6 @@ IO_LOC "mspi_do" P10;
 IO_PORT "mspi_do" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
 IO_LOC "mspi_di" R10;
 IO_PORT "mspi_di" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=12 BANK_VCCIO=3.3;
-//IO_LOC "mspi_wp" P12;
-//IO_PORT "mspi_wp" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4 BANK_VCCIO=3.3;
-//IO_LOC "mspi_hold" F12;
-//IO_PORT "mspi_hold" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4 BANK_VCCIO=3.3;
 
 // ESP32-S3 SuperMini SPI companion (pmod_companion_*)
 IO_LOC "pmod_companion_clk"  A11;

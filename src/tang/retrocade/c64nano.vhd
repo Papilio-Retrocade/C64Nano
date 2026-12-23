@@ -25,8 +25,6 @@ entity c64nano_top is
   port
   (
     clk         : in std_logic;
-    reset       : in std_logic; -- S2 button
-    user        : in std_logic; -- S1 button
     -- SPI interface external uC (ESP32-S3 FPGA-Companion)
     pmod_companion_din : in std_logic;
     pmod_companion_dout : out std_logic;
@@ -57,8 +55,6 @@ entity c64nano_top is
     mspi_cs       : out std_logic;
     mspi_clk      : out std_logic;
     mspi_di       : inout std_logic;
-    mspi_hold     : inout std_logic;
-    mspi_wp       : inout std_logic;
     mspi_do       : inout std_logic
     );
 end;
@@ -1286,7 +1282,7 @@ hid_inst: entity work.hid
   int_in              => unsigned'(x"0" & sdc_int & '0' & hid_int & '0'),
   int_ack             => int_ack,
 
-  buttons             => unsigned'(user & reset), -- S2 and S1 buttons
+  buttons             => "00", -- no buttons on the Retrocade: no pins, nothing to float
   leds                => open,
   color               => ws2812_color
 );
@@ -1523,8 +1519,8 @@ port map(
     dout      => c1541rom_data,
     mspi_cs   => mspi_cs,
     mspi_di   => mspi_di,
-    mspi_hold => mspi_hold,
-    mspi_wp   => mspi_wp,
+    mspi_hold => open,
+    mspi_wp   => open,
     mspi_do   => mspi_do
 );
 

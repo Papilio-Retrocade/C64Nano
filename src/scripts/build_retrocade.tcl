@@ -101,3 +101,17 @@ set_option -loading_rate 25.000
 
 run all
 
+
+# Fail the build if any port was left without an IO_LOC. Gowin would put it on
+# an arbitrary pin (e.g. the module's DDR3 control lines).
+if {[info exists ::env(CHECK_PINS)]} {
+    set check_pins $::env(CHECK_PINS)
+} else {
+    set check_pins "C:/development/papilio-works/tools/retrocade/check_pins.py"
+}
+if {[catch {exec python -I $check_pins [pwd]} pins_out]} {
+    puts $pins_out
+    puts "ERROR: check_pins.py failed: unplaced pins (or checker missing)"
+    exit 1
+}
+puts $pins_out
