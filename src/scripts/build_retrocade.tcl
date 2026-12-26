@@ -30,7 +30,11 @@ add_file misc/sd_card.v
 add_file misc/sd_rw.v
 add_file misc/sdcmd_ctrl.v
 add_file misc/sysctrl.v
-add_file misc/video.v
+add_file tang/retrocade/video.v
+add_file overlay/overlay_core.v
+add_file overlay/retrocade_overlay.v
+add_file overlay/overlay_font.hex
+add_file overlay/overlay_text.hex
 add_file misc/video_analyzer.v
 add_file misc/ws2812.v
 add_file mos6526.v

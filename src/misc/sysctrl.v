@@ -71,7 +71,11 @@ module sysctrl (
   output reg        system_boot_easyflash,
   output reg        system_autosave,
   output reg        system_save_cartridge,
-  output reg [1:0]  system_digimax
+  output reg [1:0]  system_digimax,
+
+  // papilio_overlay settings from FPGA Companion (value ids "s" and "d")
+  output reg [1:0]  system_overlay_status, // 0 off, 1 on activity, 2 always
+  output reg        system_overlay_debug
 );
 
 reg [3:0] state;
@@ -174,6 +178,8 @@ always @(posedge clk) begin
       system_autosave <= 1'b0;
       system_save_cartridge <= 1'b0;
       system_digimax <= 2'b00;
+      system_overlay_status <= 2'b00;
+      system_overlay_debug <= 1'b0;
    end else begin // if (reset)
       //  bring button state into local clock domain
       buttonsD <= buttons;
@@ -339,6 +345,9 @@ always @(posedge clk) begin
                     if(id == "9") system_save_cartridge <= data_in[0];
                     //
                     if(id == "0") system_digimax <= data_in[1:0];
+                    // papilio_overlay: "s" status overlay, "d" debug overlay
+                    if(id == "s") system_overlay_status <= data_in[1:0];
+                    if(id == "d") system_overlay_debug <= data_in[0];
                 end
             end
 

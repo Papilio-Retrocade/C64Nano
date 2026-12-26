@@ -1,0 +1,3 @@
+gateware/overlay_font.hex is generated from font8x8_basic.h by Daniel Hepper
+(https://github.com/dhepper/font8x8), released into the public domain, which
+is based on public-domain IBM VGA fonts collected by Marcel Sondaar.

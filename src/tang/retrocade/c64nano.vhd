@@ -220,6 +220,13 @@ signal c1541_osd_reset : std_logic;
 signal system_screen  : std_logic_vector(1 downto 0);
 signal system_floppy_wprot : std_logic_vector(1 downto 0);
 signal leds           : std_logic_vector(5 downto 0);
+-- papilio_overlay (FPGA Companion value ids "s" and "d")
+signal overlay_status : std_logic_vector(1 downto 0);
+signal overlay_debug  : std_logic;
+signal overlay_led    : std_logic;
+signal overlay_bits   : std_logic_vector(15 downto 0);
+signal overlay_sd_wr  : std_logic;
+signal overlay_rst    : std_logic;
 signal led1541        : std_logic;
 signal reu_cfg        : std_logic_vector(1 downto 0);
 signal dma_req        : std_logic;
@@ -731,6 +738,14 @@ generic map (
     outbyte         => sd_rd_data         -- a byte of sector content
 );
 
+-- papilio_overlay: any write request to the SD card, 16 bring-up bits (labels in overlay/overlay_text.hex)
+overlay_sd_wr <= '1' when sd_wr /= x"00" else '0';
+overlay_rst   <= not pll_locked_hid;
+overlay_bits  <= img_present & c64_pause & ext_en & c1541_reset &
+                 c64_iec_data & c64_iec_clk & c64_iec_atn & sd_busy &
+                 led1541 & tap_loaded & cart_attached & ioctl_download &
+                 por & reset_n & flash_ready & pll_locked;
+
 audio_div  <= to_unsigned(342,9) when ntscMode = '1' else to_unsigned(327,9);
 
 cass_snd <= cass_read and not cass_run and  system_tape_sound   and not cass_finish;
@@ -840,6 +855,16 @@ port map(
       system_screen => system_screen,
       system_scanlines => system_scanlines,
       system_volume => system_volume,
+
+      -- papilio_overlay
+      overlay_status => overlay_status,
+      overlay_debug  => overlay_debug,
+      ov_sd_busy     => sd_busy,
+      ov_sd_wr       => overlay_sd_wr,
+      ov_loading     => ioctl_download,
+      ov_debug_bits  => overlay_bits,
+      ov_rst         => overlay_rst,
+      ov_led         => overlay_led,
 
       tmds_clk_n => tmds_clk_n,
       tmds_clk_p => tmds_clk_p,
@@ -1268,6 +1293,8 @@ hid_inst: entity work.hid
   system_autosave     => open,
   system_save_cartridge => open,
   system_digimax        => system_digimax,
+  system_overlay_status => overlay_status,
+  system_overlay_debug  => overlay_debug,
 
   -- port io (used to expose rs232)
   port_status       => serial_status,
