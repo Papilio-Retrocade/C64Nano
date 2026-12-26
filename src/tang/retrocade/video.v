@@ -150,8 +150,14 @@ end
 wire [11:0] ov_w = (system_screen == 2'd0) ? 12'd720 :
                    ((ntscmode ? 12'd848 : 12'd832) + ((system_screen == 2'd2) ? 12'd80 : 12'd0));
 wire [9:0]  ov_h = ntscmode ? ((system_screen == 2'd0) ? 10'd480 : 10'd484) : 10'd576;
-wire [11:0] ov_x0 = (shcntL >> 1) - (ov_w >> 1);
-wire [9:0]  ov_y0 = (svcntL >> 1) - (ov_h >> 1);
+// The picture is not centred in the line the way the OSD assumes: measured on the HDMI
+// capture (PAL, screen = Normal) the top-left of the picture is 96 pixels right and 16
+// lines below the window the centre rule gives (the OSD itself sits left of and above the
+// middle for the same reason). NTSC and the wide/overscan modes were not measured.
+localparam OV_DX = 96;
+localparam OV_DY = 16;
+wire [11:0] ov_x0 = (shcntL >> 1) - (ov_w >> 1) + OV_DX;
+wire [9:0]  ov_y0 = (svcntL >> 1) - (ov_h >> 1) + OV_DY;
 wire        ov_de_w = (shcnt >= ov_x0) && (shcnt < ov_x0 + ov_w) &&
                       (svcnt >= ov_y0) && (svcnt < ov_y0 + ov_h);
 
